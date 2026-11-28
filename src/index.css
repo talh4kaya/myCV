@@ -10169,25 +10169,4 @@ body:has(.rs-page) .site-footer {
     );
 }
 
-/* filtre ikonu: görünen üstü başlığın büyük harf tepesinde ("A"nın ucu),
-   altı alt satırın ("2 yarışma") taban çizgisinde. Piksel kareleri tam 4px
-   kalsın diye ikon 8 sıra x 4px hücre, kareler 3px: görünen yükseklik
-   31px. Büyük harf tepesi kutunun 5.3px altında; sayı satırı 2.67px yukarı
-   alınır (1px yerine -1.67px), taban çizgisi ikonun altına denk gelir */
-.rs-area-head {
-  align-items: flex-start;
-}
-
-.rs-area-icon {
-  margin-top: 5.3px;
-}
-
-.rs-area-icon > svg {
-  width: 35px;
-  height: 31px;
-}
-
-.rs-area-head .rs-caption {
-  margin-top: -1.67px;
-}
 

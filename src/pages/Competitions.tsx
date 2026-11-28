@@ -50,7 +50,7 @@ const Competitions = () => {
 
     // süzgeç kartları: en az bir yarışması olan türler
     const groups = useMemo(() => COMP_KINDS
-        .map((k) => ({ ...k, count: COMPETITIONS.filter((c) => c.kind === k.id).length, icon: <CompIcon kind={k.id} size={31} /> }))
+        .map((k) => ({ ...k, count: COMPETITIONS.filter((c) => c.kind === k.id).length, icon: <CompIcon kind={k.id} size={36} /> }))
         .filter((g) => g.count > 0), []);
 
     // seçim sayfayı kaydırmaz; aynı karta tekrar basınca seçim kalkar

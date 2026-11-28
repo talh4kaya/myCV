@@ -38,7 +38,7 @@ const Works = () => {
 
     // süzgeç kartları: en az bir projesi olan alanlar
     const groups = useMemo(() => AREAS
-        .map((a) => ({ ...a, count: PROJECTS.filter((p) => p.area === a.id).length, icon: <AreaIcon area={a.id} size={31} /> }))
+        .map((a) => ({ ...a, count: PROJECTS.filter((p) => p.area === a.id).length, icon: <AreaIcon area={a.id} size={36} /> }))
         .filter((g) => g.count > 0), []);
 
     // hiçbir alan seçili değilse hepsi; seçiliyse yalnızca o alanlar

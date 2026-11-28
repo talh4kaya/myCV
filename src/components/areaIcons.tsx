@@ -141,10 +141,10 @@ const PIXEL_AREA: Record<AreaId, string[]> = {
         '#.#..#...',
         '#..#.#...',
         '#....#...',
-        '.####.#..',
+        '.####....',
+        '.....##..',
         '......##.',
         '.......##',
-        '.........',
     ],
     // Machine Learning: dört yandan gelen bağlar ortadaki düğümde buluşuyor
     'makine-ogrenmesi': [
@@ -153,21 +153,21 @@ const PIXEL_AREA: Record<AreaId, string[]> = {
         '..#...#..',
         '...###...',
         '...###...',
+        '...###...',
         '..#...#..',
         '##.....##',
         '##.....##',
-        '.........',
     ],
     // Computer Vision: göz
     goru: [
-        '..#####..',
-        '.#.....#.',
+        '.........',
+        '...###...',
+        '.##...##.',
         '#...#...#',
         '#..###..#',
-        '#..###..#',
         '#...#...#',
-        '.#.....#.',
-        '..#####..',
+        '.##...##.',
+        '...###...',
         '.........',
     ],
     // Data Engineering: katmanlı veri deposu
@@ -178,8 +178,8 @@ const PIXEL_AREA: Record<AreaId, string[]> = {
         '#.......#',
         '.#######.',
         '#.......#',
-        '#.......#',
         '.#######.',
+        '.........',
         '.........',
     ],
     // LLM: konuşma balonu
@@ -191,7 +191,7 @@ const PIXEL_AREA: Record<AreaId, string[]> = {
         '#########',
         '.##......',
         '.#.......',
-        '#........',
+        '.........',
         '.........',
     ],
     // Reinforcement Learning: kendine dönen döngü
@@ -253,9 +253,9 @@ const PIXEL_COMP: Record<CompKind, string[]> = {
         '.#.....#.',
         '#...#...#',
         '#...##..#',
+        '#.......#',
         '.#.....#.',
         '..#####..',
-        '.........',
     ],
     // Girişimcilik: yükselen çizgi
     girisim: [
@@ -271,16 +271,10 @@ const PIXEL_COMP: Record<CompKind, string[]> = {
     ],
 };
 
-/* bütün piksel ikonlar 8 sıra yüksekliğinde (9. sıra boş). Her kare hücrenin
-   3/4'ü, aralarda 1/4 boşluk; 4px hücrede tam 3px kare ve 1px boşluk. Kare
-   tam sayı boyda olunca ikon sayfada kesirli bir konuma düşse de her kare
-   aynı boyda çizilir (3.36px kareler kimi yerde 3, kimi yerde 4px oluyor,
-   kareler birbirine yapışıyordu). Çizim alanı dolu karelerin kenarına
-   kırpılı; size: görünen yükseklik */
 const Pixel = ({ rows, size, className }: { rows: string[]; size: number; className?: string }) => (
-    <svg viewBox="0 0 8.75 7.75" width={(size * 8.75) / 7.75} height={size} fill="currentColor" className={className} aria-hidden="true" focusable="false" shapeRendering="crispEdges">
+    <svg viewBox="0 0 9 9" width={size} height={size} fill="currentColor" className={className} aria-hidden="true" focusable="false" shapeRendering="crispEdges">
         {rows.flatMap((row, y) => [...row].map((ch, x) => (ch === '#'
-            ? <rect key={`${x}-${y}`} x={x} y={y} width={0.75} height={0.75} />
+            ? <rect key={`${x}-${y}`} x={x + 0.08} y={y + 0.08} width={0.84} height={0.84} />
             : null)))}
     </svg>
 );
