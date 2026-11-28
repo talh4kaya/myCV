@@ -10170,3 +10170,115 @@ body:has(.rs-page) .site-footer {
 }
 
 
+
+
+/* ══════════════════════════════════════════════════════════════════
+   Telefon düzeltmeleri ve siyah temada daha silik ayırıcı
+   ══════════════════════════════════════════════════════════════════ */
+
+/* siyah temada projeler arası ayırıcı: kabarık durmasın; ışık kenarı çok
+   soluk (%2.2), gölge kısa ve hafif (%26 siyah, kutunun %65'inde biter) */
+:root:not([data-theme="light"]) .ps-row:not(:last-child)::after,
+:root:not([data-theme="light"]) .ps-row:last-child::after,
+:root:not([data-theme="light"]) .ps-row:first-child::before {
+  background:
+    linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--text) calc(2.2% * 0.000), transparent) 0%,
+    color-mix(in srgb, var(--text) calc(2.2% * 0.000), transparent) 8%,
+    color-mix(in srgb, var(--text) calc(2.2% * 0.146), transparent) 10%,
+    color-mix(in srgb, var(--text) calc(2.2% * 0.854), transparent) 12%,
+    color-mix(in srgb, var(--text) calc(2.2% * 1.000), transparent) 13%,
+    color-mix(in srgb, var(--text) calc(2.2% * 0.970), transparent) 14%,
+    color-mix(in srgb, var(--text) calc(2.2% * 0.750), transparent) 16%,
+    color-mix(in srgb, var(--text) calc(2.2% * 0.250), transparent) 19%,
+    color-mix(in srgb, var(--text) calc(2.2% * 0.000), transparent) 24%,
+    transparent 100%
+    ),
+    linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 12%,
+    rgba(0, 0, 0, 0.260) 13%,
+    rgba(0, 0, 0, 0.258) 16%,
+    rgba(0, 0, 0, 0.249) 20%,
+    rgba(0, 0, 0, 0.227) 25%,
+    rgba(0, 0, 0, 0.190) 31%,
+    rgba(0, 0, 0, 0.138) 38%,
+    rgba(0, 0, 0, 0.077) 46%,
+    rgba(0, 0, 0, 0.023) 55%,
+    rgba(0, 0, 0, 0.000) 65%,
+    transparent 100%
+    );
+}
+
+@media (max-width: 800px) {
+  /* ana sayfadaki iki buton aynı genişlikte (uzun olanınki), ortada */
+  .hero .hero-buttons {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  .hero .hero-buttons .btn {
+    justify-content: center;
+  }
+
+  /* makapaka penceresinin lacivert gölgesi koyu zeminde mavi bir hale gibi
+     duruyordu: gölge yok, yalnızca ince nötr kenar */
+  :root:not([data-theme="light"]) .hc2-window {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  :root[data-theme="light"] .hc2-window {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+
+  /* deneyimler: seçilen işin yazısı yol çizgisine biraz daha yakın */
+  .roadmap-detail {
+    margin-top: 64px;
+  }
+
+  /* footer: LinkedIn, GitHub ve saat yok; e-posta saatin yerinde (sağ
+     üstte), altında ziyaretçi bilgisi */
+  .footer-links > p:not(:first-child),
+  .footer-time {
+    display: none;
+  }
+
+  .site-footer {
+    grid-template-rows: auto 1fr;
+  }
+
+  .footer-sign {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .footer-links {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-start;
+    text-align: right;
+  }
+
+  .footer-time-block {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+}
+
+/* Projeler ve Yarışmalarım: telefonda kartları ayıran çizgiler ekranın bir
+   kenarından öbürüne; yazılar yine sayfa kenarından başlar */
+@media (max-width: 760px) {
+  .rs-list .eb-list.rs-cards {
+    margin-inline: calc(-1 * var(--page-edge));
+  }
+
+  .eb-list.rs-cards > li:nth-child(n) .eb-item {
+    padding-inline: var(--page-edge);
+  }
+}
