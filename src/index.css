@@ -8934,6 +8934,12 @@ body:has(.rs-page) .site-footer {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
+
+  /* tek sütunda yazı da ilk sütuna iner; yoksa görünmez 2. sütun açılır ve
+     başlık 0 genişlikte kalıp yazının üstüne biner */
+  .am-part.is-row .am-part-text {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 1000px) {
