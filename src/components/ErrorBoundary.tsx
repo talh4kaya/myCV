@@ -50,7 +50,7 @@ class ErrorBoundary extends Component<Props, State> {
                         gap: '16px',
                     }}
                 >
-                    <h1 style={{ fontSize: '1.6rem', fontWeight: 700 }}>
+                    <h1 style={{ fontSize: '1.6rem', fontWeight: 600 }}>
                         Bir şeyler ters gitti
                     </h1>
                     <p style={{ color: '#aaa', maxWidth: 460 }}>

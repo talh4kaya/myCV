@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useChatbot } from '../useChatbot';
 import ThemeToggle from '../ThemeToggle';
@@ -23,6 +24,16 @@ const SiteHeader = () => {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
+    // menü açıkken arkadaki sayfa kaymasın
+    useEffect(() => {
+        if (!menuOpen) return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = prev;
+        };
+    }, [menuOpen]);
+
     useEffect(() => {
         if (!menuOpen) return;
         const onKey = (e: KeyboardEvent) => {
@@ -44,7 +55,7 @@ const SiteHeader = () => {
 
     const leftLinks = (
         <>
-            <a href="#all-projects" onClick={(e) => goToSection(e, 'all-projects')}>Projeler</a>
+            <Link to="/projeler" onClick={() => setMenuOpen(false)}>Projeler</Link>
             <Link to="/yarismalarim" onClick={() => setMenuOpen(false)}>Yarışmalar</Link>
             <Link to="/blog" onClick={() => setMenuOpen(false)}>Blog</Link>
             <button
@@ -95,16 +106,66 @@ const SiteHeader = () => {
                     </button>
                 </div>
 
-                {/* dar ekranda hamburgerle açılan panel */}
-                <nav className={`nv-panel${menuOpen ? ' open' : ''}`} aria-label="Menü">
-                    {leftLinks}
-                    {rightLinks}
-                    <a href="#contact" onClick={(e) => goToSection(e, 'contact')} className="nv-cta nv-panel-cta">
-                        İletişime Geç
-                    </a>
-                </nav>
             </div>
+            {menuOpen && createPortal(
+                <MobileMenu
+                    path={location.pathname}
+                    onClose={() => setMenuOpen(false)}
+                    onChat={() => { setMenuOpen(false); openFullscreen(); }}
+                    onContact={(e) => goToSection(e, 'contact')}
+                />,
+                document.body,
+            )}
         </header>
+    );
+};
+
+/* Dar ekran menüsü: ekranı kaplayan bir sayfa, sitenin kendi renkleriyle
+   (açık temada beyaz, koyu temada koyu). Üstte logo ve kapatma düğmesi,
+   altında büyük bağlantılar (açık olan sayfa tam renk, diğerleri soluk),
+   en altta tam genişlik "İletişime Geç" butonu. */
+const MobileMenu = ({ path, onClose, onChat, onContact }: {
+    path: string;
+    onClose: () => void;
+    onChat: () => void;
+    onContact: (e: React.MouseEvent) => void;
+}) => {
+    const closeBtn = useRef<HTMLButtonElement>(null);
+    useEffect(() => { closeBtn.current?.focus(); }, []);
+
+    const here = (to: string) => (to === '/' ? path === '/' : path.startsWith(to));
+    const links = [
+        { to: '/', label: 'Ana sayfa' },
+        { to: '/projeler', label: 'Projeler' },
+        { to: '/yarismalarim', label: 'Yarışmalar' },
+    ];
+    const link = (l: { to: string; label: string }) => (
+        <Link key={l.to} to={l.to} onClick={onClose} className={here(l.to) ? 'is-here' : ''} aria-current={here(l.to) ? 'page' : undefined}>
+            {l.label}
+        </Link>
+    );
+
+    return (
+        <div className="mm" role="dialog" aria-modal="true" aria-label="Menü">
+            <div className="mm-bar">
+                <Link to="/" className="mm-logo" aria-label="Ana sayfa" onClick={onClose}>
+                    <img src="/me.png" alt="" className="logo-img" />
+                </Link>
+                <button ref={closeBtn} type="button" className="mm-close" onClick={onClose} aria-label="Menüyü kapat">
+                    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>
+                </button>
+            </div>
+            <nav className="mm-links" aria-label="Menü">
+                {links.map(link)}
+                <button type="button" onClick={onChat}>Chatbot</button>
+                {link({ to: '/blog', label: 'Blog' })}
+                <a href="#contact" onClick={onContact}>Hakkımda</a>
+                <a href="/TalhaKayaCV.pdf" target="_blank" rel="noopener noreferrer" onClick={onClose}>Özgeçmiş</a>
+            </nav>
+            <div className="mm-actions">
+                <a href="#contact" onClick={onContact} className="mm-cta">İletişime Geç</a>
+            </div>
+        </div>
     );
 };
 

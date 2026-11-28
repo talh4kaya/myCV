@@ -16,13 +16,19 @@ const ai = API_KEY ? new GoogleGenAI({ apiKey: API_KEY }) : null;
 // İstenirse Netlify'da GEMINI_MODEL ortam değişkeniyle ana model değiştirilebilir.
 const MODELS = [process.env.GEMINI_MODEL || "gemini-2.5-flash", "gemini-flash-latest"];
 
-const startStream = async (message: string) => {
+type InlineFile = { mime: string; data: string };
+
+const startStream = async (message: string, files: InlineFile[] = []) => {
+  const parts = [
+    ...files.map((f) => ({ inlineData: { mimeType: f.mime, data: f.data } })),
+    { text: message },
+  ];
   let lastError: unknown;
   for (const model of MODELS) {
     try {
       return await ai!.models.generateContentStream({
         model,
-        contents: [{ role: "user", parts: [{ text: message }] }],
+        contents: [{ role: "user", parts }],
         config: {
           systemInstruction: SYSTEM_PROMPT,
           maxOutputTokens: 1200,
@@ -38,7 +44,26 @@ const startStream = async (message: string) => {
   throw lastError;
 };
 
+// Dosyasız mesajlar küçük kalır; dosya eklenince sınır genişler: en fazla 4
+// dosya, tek dosya en fazla 3 MB, hepsi birlikte en fazla 4 MB (base64 ile
+// ~5.4 MB). Netlify fonksiyon gövde sınırı 6 MB.
 const MAX_BODY_BYTES = 4_000;
+const MAX_BODY_WITH_FILE = 5_700_000;
+const MAX_FILES = 4;
+const MAX_FILE_BYTES = 3 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
+const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf", "text/plain", "text/csv"]);
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+const parseFile = (value: unknown): InlineFile | null | "bad" => {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "object") return "bad";
+  const { mime, data } = value as { mime?: unknown; data?: unknown };
+  if (typeof mime !== "string" || !ALLOWED_MIME.has(mime)) return "bad";
+  if (typeof data !== "string" || !data || !BASE64.test(data)) return "bad";
+  if (data.length * 0.75 > MAX_FILE_BYTES) return "bad";
+  return { mime, data };
+};
 
 // Basit, en iyi çaba (best-effort) IP bazlı hız sınırı. Fonksiyon örneği
 // sıcak kaldığı sürece geçerlidir; asıl maliyet tavanı için Google Cloud
@@ -90,15 +115,33 @@ export default async (req: Request, context: { ip?: string }) => {
   }
 
   const raw = await req.text();
-  if (raw.length > MAX_BODY_BYTES) {
+  if (raw.length > MAX_BODY_WITH_FILE) {
     return json(413, { error: "too_large" });
   }
 
   let message: unknown;
+  let filesField: unknown;
   try {
-    message = (JSON.parse(raw) as { message?: unknown }).message;
+    const body = JSON.parse(raw) as { message?: unknown; files?: unknown };
+    message = body.message;
+    filesField = body.files;
   } catch {
     return json(400, { error: "bad_request" });
+  }
+  if (filesField !== undefined && (!Array.isArray(filesField) || filesField.length > MAX_FILES)) {
+    return json(400, { error: "bad_file" });
+  }
+  const files: InlineFile[] = [];
+  for (const item of (filesField as unknown[] | undefined) ?? []) {
+    const f = parseFile(item);
+    if (!f || f === "bad") return json(400, { error: "bad_file" });
+    files.push(f);
+  }
+  if (files.reduce((n, f) => n + f.data.length * 0.75, 0) > MAX_TOTAL_BYTES) {
+    return json(413, { error: "too_large" });
+  }
+  if (!files.length && raw.length > MAX_BODY_BYTES) {
+    return json(413, { error: "too_large" });
   }
   if (typeof message !== "string") {
     return json(400, { error: "bad_request" });
@@ -114,7 +157,7 @@ export default async (req: Request, context: { ip?: string }) => {
   }
 
   try {
-    const result = await startStream(message.trim());
+    const result = await startStream(message.trim(), files);
 
     // Yanıt NDJSON: her satır bir olay — {"t":"step",...} düşünme adımı,
     // {"t":"text",...} cevap parçası. İstemci adımları zaman çizelgesinde gösterir.

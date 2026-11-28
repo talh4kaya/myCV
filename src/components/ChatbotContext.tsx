@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, type ReactNode } from 'react';
-import { ChatbotContext, type ChatMessage, type ThinkingStep } from './useChatbot';
+import { ChatbotContext, type ChatAttachment, type ChatMessage, type ThinkingStep } from './useChatbot';
 import { getGeminiResponseStream } from '../services/gemini';
 import { sanitizeInput } from '../services/chatGuard';
 import { savePromptToFirebase } from '../services/firebase';
@@ -19,13 +19,21 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     const [isTyping, setIsTyping] = useState(false);
     const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
     const inFlight = useRef(false);
+    const abortRef = useRef<AbortController | null>(null);
 
-    const sendMessage = useCallback(async (text: string) => {
-        const trimmed = text.trim();
+    const stop = useCallback(() => abortRef.current?.abort(), []);
+
+    const sendMessage = useCallback(async (text: string, attachments?: ChatAttachment[]) => {
+        const files = attachments?.length ? attachments : undefined;
+        // dosya tek başına gönderildiyse modele ne yapacağını söyleyen kısa bir soru eklenir
+        const trimmed = text.trim() || (files ? 'Eklediğim dosyalara bakar mısın?' : '');
         if (!trimmed || inFlight.current) return;
         inFlight.current = true;
+        const ac = new AbortController();
+        abortRef.current = ac;
 
-        setMessages(prev => [...prev, { role: 'user', content: trimmed }]);
+        const shown = files?.map(({ name, mime, preview }) => ({ name, mime, preview }));
+        setMessages(prev => [...prev, { role: 'user', content: text.trim(), attachments: shown }]);
         setIsTyping(true);
 
         // ── GÜVENLİK KATMANI: Input kontrolü ──
@@ -102,19 +110,35 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
                     pendingText += chunk;
                     if (!revealing) flushText();
                 },
-            });
+            }, files?.map(({ name, mime, data }) => ({ name, mime, data })), ac.signal);
             streamDone = true;
             if (!revealing) {
                 flushText();
                 resolveDrained();
             }
-            await drained;
+            const stopped = new Promise<void>(resolve => {
+                if (ac.signal.aborted) resolve();
+                else ac.signal.addEventListener('abort', () => resolve());
+            });
+            await Promise.race([drained, stopped]);
+            if (ac.signal.aborted) {
+                // durduruldu: o ana kadar gelen yazı kalır, hiç yazı yoksa not düşülür
+                cancelled = true;
+                updateLast(msg => ({
+                    ...msg,
+                    content: (msg.content + pendingText) || 'Yanıt durduruldu.',
+                    thinking: msg.thinking
+                        ? { ...msg.thinking, durationMs: msg.thinking.durationMs ?? Date.now() - msg.thinking.startedAt }
+                        : msg.thinking,
+                }));
+            }
         } catch {
             cancelled = true;
             updateLast(() => ({ role: 'bot', content: 'Sistem Hatası: Bağlantı koptu.' }));
         } finally {
             setIsTyping(false);
             inFlight.current = false;
+            if (abortRef.current === ac) abortRef.current = null;
         }
     }, []);
 
@@ -123,7 +147,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
 
     return (
         <ChatbotContext.Provider
-            value={{ messages, isTyping, sendMessage, isFullscreenOpen, openFullscreen, closeFullscreen }}
+            value={{ messages, isTyping, sendMessage, stop, isFullscreenOpen, openFullscreen, closeFullscreen }}
         >
             {children}
         </ChatbotContext.Provider>

@@ -101,7 +101,16 @@ const ContactForm = () => {
                 )}
 
                 <button type="submit" className="btn btn-primary" disabled={disabled}>
-                    {disabled ? 'Gönderiliyor...' : <>Mesaj Gönder <span className="arrow">↗</span></>}
+                    {disabled ? 'Gönderiliyor…' : (
+                        <>
+                            Mesaj Gönder
+                            <span className="btn-dot" aria-hidden="true">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M5 11 11 5M6 5h5v5" />
+                                </svg>
+                            </span>
+                        </>
+                    )}
                 </button>
             </form>
         </div>

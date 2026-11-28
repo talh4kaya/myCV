@@ -1,4 +1,6 @@
 import { readings } from '../data/readings';
+import { projectStories } from '../data/projectStories';
+import { PROJECTS as PROJECT_LIST, type ProjectEntry } from '../data/projectIndex';
 
 // Sitedeki her sayfanın başlık/açıklama/canonical bilgisi tek yerde.
 // Hem build sırasında (build/sitePlugin.ts her rota için ayrı HTML üretir,
@@ -92,7 +94,7 @@ const COMPETITIONS: PageMeta = {
     path: '/yarismalarim',
     title: 'Yarışmalarım: TEKNOFEST, Data League, GFAST | Talha Kaya',
     description:
-        'TEKNOFEST Sağlıkta Yapay Zeka finalisti, Data League Türkiye 2.si, GFAST ve HSD Ideathon 2.si. Talha Kaya’nın katıldığı yapay zeka ve veri bilimi yarışmaları.',
+        'TEKNOFEST Sağlıkta Yapay Zeka finalisti, Data League Türkiye 2.si, GFAST finalisti (son 10) ve HSD Ideathon 2.si. Talha Kaya’nın katıldığı yapay zeka ve veri bilimi yarışmaları.',
     type: 'website',
     jsonLd: [breadcrumb([{ name: 'Ana Sayfa', path: '/' }, { name: 'Yarışmalarım', path: '/yarismalarim' }])],
 };
@@ -155,6 +157,47 @@ const blogPostMeta = (r: (typeof readings)[number]): PageMeta => {
     };
 };
 
+const PROJECTS: PageMeta = {
+    path: '/projeler',
+    title: 'Çalışmalarım ve Projelerim | Talha Kaya',
+    description:
+        'Talha Kaya’nın arkasında hikâye olan projeleri: TEKNOFEST Sağlıkta Yapay Zeka, kurumsal data lakehouse, AI agent platformu ve daha fazlası.',
+    type: 'website',
+    jsonLd: [breadcrumb([{ name: 'Ana Sayfa', path: '/' }, { name: 'Projeler', path: '/projeler' }])],
+};
+
+const projectMeta = (p: (typeof projectStories)[number]): PageMeta => {
+    const path = `/projeler/${p.id}`;
+    const description = truncate(p.excerpt);
+    return {
+        path,
+        title: `${p.name} | Talha Kaya`,
+        description,
+        image: p.cover,
+        imageAlt: p.coverAlt ?? p.title,
+        type: 'article',
+        jsonLd: [
+            {
+                '@context': 'https://schema.org',
+                '@type': 'Article',
+                headline: p.title.slice(0, 110),
+                description,
+                url: absoluteUrl(path),
+                mainEntityOfPage: absoluteUrl(path),
+                inLanguage: 'tr-TR',
+                image: p.cover ? absoluteUrl(p.cover) : absoluteUrl(DEFAULT_IMAGE),
+                keywords: p.tags.join(', '),
+                author: { '@type': 'Person', '@id': PERSON_ID, name: 'Talha Kaya', url: SITE_URL },
+            },
+            breadcrumb([
+                { name: 'Ana Sayfa', path: '/' },
+                { name: 'Projeler', path: '/projeler' },
+                { name: p.title, path },
+            ]),
+        ],
+    };
+};
+
 export const NOT_FOUND: PageMeta = {
     path: '/404',
     title: 'Sayfa bulunamadı | Talha Kaya',
@@ -163,11 +206,30 @@ export const NOT_FOUND: PageMeta = {
     noindex: true,
 };
 
+// hikâyesi olmayan projelerin sayfaları: adı ve kısa açıklaması
+const simpleProjectMeta = (p: ProjectEntry): PageMeta => {
+    const path = `/projeler/${p.id}`;
+    return {
+        path,
+        title: `${p.name} | Talha Kaya`,
+        description: truncate(p.summary),
+        type: 'article',
+        jsonLd: [breadcrumb([
+            { name: 'Ana Sayfa', path: '/' },
+            { name: 'Projeler', path: '/projeler' },
+            { name: p.name, path },
+        ])],
+    };
+};
+
 export const getAllPages = (): PageMeta[] => [
     HOME,
     COMPETITIONS,
     BLOG,
     ...readings.map(blogPostMeta),
+    PROJECTS,
+    ...projectStories.filter((p) => p.content?.length).map(projectMeta),
+    ...PROJECT_LIST.filter((p) => !p.story).map(simpleProjectMeta),
 ];
 
 export const getPageMeta = (pathname: string): PageMeta => {

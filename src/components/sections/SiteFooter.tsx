@@ -37,7 +37,10 @@ const SiteFooter = () => {
     return (
         <footer className="site-footer">
             <div className="footer-sign">
-                <p>© 2026 Talha Kaya</p>
+                <p className="footer-brand">
+                    <img src="/me.png" alt="" className="logo-img footer-logo" />
+                    Talha Kaya
+                </p>
                 <p className="footer-quote">“Geçmiş veridir, gelecek ise fırsat ve ihtimal.”</p>
             </div>
             <div className="footer-time-block">

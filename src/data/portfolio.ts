@@ -330,7 +330,7 @@ export const portfolioData = {
     },
     {
       name: "GFAST",
-      result: "2.",
+      result: "Finalist (final etabındaki son 10 takım)",
       description:
         "Üretim makinelerinin arızasını önceden tahmin eden kestirimci bakım sistemi ve iş modeliyle katıldık."
     },
@@ -342,9 +342,9 @@ export const portfolioData = {
     },
     {
       name: "TÜBİTAK 2209-A",
-      result: "Proje sunumu",
+      result: "Sunuldu, özgün bulunmadığı gerekçesiyle reddedildi",
       description:
-        "Federe öğrenme (federated learning) ile veri gizliliği üzerine hazırladığımız projeyi TÜBİTAK 2209-A kapsamında sunduk. Veriyi merkezde toplamadan, modelin kullanıcı cihazlarında eğitilip yalnızca model güncellemelerinin paylaşıldığı bir yaklaşımı ele aldık."
+        "Federe öğrenme (federated learning) ile veri gizliliği üzerine hazırladığımız projeyi TÜBİTAK 2209-A'ya sunduk; proje özgün bulunmadığı gerekçesiyle reddedildi. Veriyi merkezde toplamadan, modelin kullanıcı cihazlarında eğitilip yalnızca model güncellemelerinin paylaşıldığı bir yaklaşımı ele aldık."
     },
     {
       name: "BTK Akademi 2026 Hackathon",

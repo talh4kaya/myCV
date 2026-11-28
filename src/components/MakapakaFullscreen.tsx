@@ -47,7 +47,6 @@ const MakapakaFullscreen = () => {
                         full
                         shown={messages}
                         onClose={handleClose}
-                        onPlus={() => inputRef.current?.focus()}
                         inputRef={inputRef}
                     />
                 </div>

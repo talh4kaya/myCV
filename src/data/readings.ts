@@ -18,6 +18,7 @@ export type BlogBlock =
     | { type: "params"; trigger?: string; params: { symbol: string; name: string; desc: string }[]; note?: string }
     | { type: "membar"; steps: { label: string; bars: { text: string; kind: "old" | "new" | "empty" | "result" | "faded"; flex?: number }[]; note?: string }[] }
     | { type: "flow"; steps: ({ kind: "step"; text: string } | { kind: "decision"; question: string; yes: string; no: string })[] }
+    | { type: "image"; src: string; alt: string; caption?: string }
     | { type: "treemap"; root: string; children: { label: string; detail?: string; sub?: { label: string; detail?: string }[] }[] };
 
 export type Reading = {
@@ -56,7 +57,7 @@ export const readings: Reading[] = [
             "Sims'e benzer bir sanal ortamda 25 ajanın yalnızca birinin 'parti yapıyorum' demesiyle tüm kasabaya yayılan bir parti organize edildi.",
         ],
         content: [
-            { type: "p", text: "Öncelikle bu konu, yani large language modellerin insan davranışı analizi yapabilmesi ve yaparsa ne kadar başarılı olur sorusu, benim de son zamanlarda üstüne çalıştığım, hatta 2 adet proje geliştirdiğim bir konu. Burada aslında konuşmanın ötesinde bir cevap arayışımız var: insan davranışını ne kadar simüle edebilir ve modelleyebiliriz? Çünkü gerçek hayatta bir kişiyle karşılaştığında o kişi hakkında beynin bir sürü yargıya varabiliyor; ama bu tamamen hissi bir iş. Acaba makineye bu hissi algoritma olarak nasıl anlatabiliriz? Çünkü makineler düşünemez, hisleri ve ruhları yoktur." },
+            { type: "p", text: "Öncelikle bu konu, yani large language modellerin insan davranışı analizi yapabilmesi ve yaparsa ne kadar başarılı olur sorusu, benim de son zamanlarda üstüne çalıştığım, hatta 2 adet proje geliştirdiğim bir konu. Burada aslında konuşmanın ötesinde bir cevap arayışımız var: insan davranışını ne kadar simüle edebilir ve modelleyebiliriz? Çünkü gerçek hayatta bir kişiyle karşılaştığında o kişi hakkında beynimiz bir sürü yargıya varabiliyor; ama bu tamamen hissi bir iş. Acaba makineye bu hissi algoritma olarak nasıl anlatabiliriz?" },
             { type: "p", text: "Bu makalede asıl dikkatimi çeken hem mimarisi hem de bunu LLM'ler ile insan davranışlarını analiz etmeye çalışması. Blogdaki diğer yazılarda da, okuduğum ve kendi çapımda incelediğim makalelerde, benzer konuları göreceksiniz, bazıları yine LLM'lerin insan davranışlarını simüle etmesi, LLM'ler ile insan davranışı analizi gibi konuları ele alıyor." },
             { type: "p", text: "İsterseniz makaleyi incelemeye ve yorumlarıma geçelim. Daha iyi anlamanız için bir akış içerisinde, parça parça gideceğim. Hem konuyu kavramak hem de bir yeri kaçırmamak adına bence bu kritik." },
 
@@ -71,7 +72,7 @@ export const readings: Reading[] = [
             { type: "architecture", pillars: ["Hafıza Akışı (Memory Stream)", "Yansıma (Reflection)", "Planlama (Planning)"], result: "İnandırıcı Ajan Davranışı" },
             { type: "h3", text: "Smallville" },
             { type: "p", text: "25 ajan barındıran, The Sims'e benzer bir sandbox dünyası. Kullanıcılar ajanları gözlemleyebilir, doğal dille onlarla etkileşebilir, dünyayı değiştirebilir." },
-            { type: "h2", text: "Part 2.1: Hafıza Akışı (Memory Stream): Ajanın Beyni" },
+            { type: "h2", text: "Part 2.1: Hafıza Akışı (Memory Stream) Ajanın Beyni" },
             { type: "p", text: "Düşünün: bir ajan iki gün boyunca yaşıyor. Yüzlerce şey görüyor, konuşuyor, yapıyor. Tüm bunları LLM'e bağlam olarak versek ne olur?" },
             {
                 type: "problems", items: [
@@ -79,7 +80,7 @@ export const readings: Reading[] = [
                     "Her şeyi versek bile model bunaltılır, odak kaybolur, alakasız detaylar öne çıkar.",
                 ]
             },
-            { type: "p", text: "Bunu makalede aslında bu sorun çözülüyor bir nebzede olsa. Isabella'ya \"Bu günlerde neye tutkulusun?\" diye soruyorlar. Çünki ajanlardan birisi diğer ajanları bir partiye davet etmişti ve diğer ajanlar parti olduğunu hatırlayacakmı yada ne kadar detaylı ve onunla alakalı cevap vericek diye test ediyorlar." },
+            { type: "p", text: "Bunu makalede aslında bu sorun çözülüyor bir nebzede olsa. Isabella'ya \"Bu günlerde neye tutkulusun?\" diye soruyorlar. Çünki ajanlardan birisi diğer ajanları bir partiye davet etmişti ve diğer ajanlar parti olduğunu hatırlayacakmı yada ne kadar detaylı ve onunla alakalı nasıl cevap vericek diye test ediyorlar." },
             { type: "callout", variant: "bad", text: "Tüm hafızayı özetleyerek verirsek Isabella şöyle söylüyor: \"Etkinlikler için işbirlikleri ve kafenin temizliği hakkında düşünüyorum...\" (Sıkıcı, alakasız, yüzeysel)" },
             { type: "callout", variant: "good", text: "Memory Stream ile Isabella'nın cevabı şöyle oluyor: \"İnsanları sıcak karşılamak ve Sevgililer Günü partisi gibi atmosferler sağlamak beni heyecanlandırıyor...\" (Kişisel, özgün, tutarlı)" },
             { type: "p", text: "Bu şekilde hem context window taşmıyor, hem de daha tutarlı bir cevap dönüyor." },
@@ -138,7 +139,7 @@ export const readings: Reading[] = [
             },
             { type: "p", text: "yani burdada rag mimarisinde olduğu gibi en önemli anıları bulmak için embedding vektörlerinden yararlanıyor." },
             { type: "h3", text: "Final skor: hepsini bir araya getirmek" },
-            { type: "pre", text: "Skor = α_recency × recency + α_importance × importance + α_relevance × relevance" },
+            { type: "formula", equation: "Skor = α_recency × recency + α_importance × importance + α_relevance × relevance" },
             { type: "p", text: "Makalede tüm α (katsayılar) değerleri 1 olarak ayarlanmış; üç kriter eşit ağırlıkta. Araştırmacılar bunu optimize etmek yerine basit tutmayı tercih etmiş ve yine de çalışıyor, bu, sistemin sağlamlığını gösteriyor.Çünki sistem henüz optimize bile edilmeden sağlamlığını kanıtlıyor hatta fomrül optimize edilip dahada iyi sonuç verilmesi sağlanabilir bu da ayrıca makalede araştırmacıların zaten belirttiği bir detay." },
             { type: "p", text: "Mimarilerin önemini anlamak için teker teker ele alalım. ve hepsini şu senaryoya sokalım istiyorum daha net anlaşılması için. Sadece biri olsaydı nasıl olurdu." },
             {
@@ -174,7 +175,6 @@ export const readings: Reading[] = [
             { type: "h3", text: "İçgörü üretmek" },
             { type: "p", text: "Üretilen sorular retrieval query olarak kullanılıyor. Her soru için ilgili anılar çekiliyor ve LLM'e şu prompt veriliyor:" },
             { type: "quote", text: "Klaus Mueller hakkında ifadeler: \n1) Klaus Mueller bir araştırma makalesi yazıyor. \n2) Klaus Mueller kentsel dönüşüm hakkında kitap okumaktan zevk alıyor. \n3) Klaus Mueller Ayesha Khan ile egzersiz hakkında konuşuyor. \n\n Yukarıdaki ifadelerden çıkarılabilecek 5 üst düzey içgörü nedir? \nÇıktı: \"Klaus Mueller kentsel dönüşüm araştırmasına adanmış durumda (çünkü 1, 2, 8, 15)\"" },
-            { type: "p", text: "" },
             { type: "p", text: "Bu çıktı yeni bir hafıza nesnesi olarak memory stream'e ekleniyor. Reflection da tıpkı bir gözlem gibi saklanıyor ve ileride retrieve edilebiliyor." },
             { type: "h3", text: "Reflection Tree: soyutlamanın katmanları" },
             { type: "p", text: "Bu sistemin en zekice yanı: reflection'lar birbirini besleyebilir. Bir reflection, başka bir reflection'ın girdisi olabiliyor. Bu da ağaç yapısı oluşturuyor." },

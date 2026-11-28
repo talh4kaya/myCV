@@ -6,9 +6,19 @@ export type ThinkingStep = {
     ruledOut: boolean;
 };
 
+// Ziyaretçinin + ile eklediği dosya. data: base64 (sunucuya gider);
+// preview: görsellerde sohbette gösterilen küçük resim (data URL).
+export type ChatAttachment = {
+    name: string;
+    mime: string;
+    data: string;
+    preview?: string;
+};
+
 export type ChatMessage = {
     role: 'bot' | 'user';
     content: string;
+    attachments?: Omit<ChatAttachment, 'data'>[];
     // Sadece Gemini'den gelen cevaplarda dolu
     thinking?: {
         steps: ThinkingStep[];
@@ -21,7 +31,9 @@ export type ChatMessage = {
 type ChatbotContextValue = {
     messages: ChatMessage[];
     isTyping: boolean;
-    sendMessage: (text: string) => Promise<void>;
+    sendMessage: (text: string, attachments?: ChatAttachment[]) => Promise<void>;
+    // yazılmakta olan cevabı durdurur
+    stop: () => void;
     isFullscreenOpen: boolean;
     openFullscreen: () => void;
     closeFullscreen: () => void;

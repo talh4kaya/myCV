@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
-import { useChatbot } from './useChatbot';
+import MakapakaFace from './MakapakaFace';
+import { useChatbot, type ChatAttachment } from './useChatbot';
 import ThinkingSteps from './ThinkingSteps';
 import PredictiveInput from './PredictiveInput';
 import { useDictation } from './useDictation';
 import { MAX_MESSAGE_LENGTH } from '../services/chatGuard';
+import { ACCEPT, ATTACH_ERROR_TEXT, MAX_FILES, MAX_TOTAL_BYTES, attachmentBytes, readAttachment } from '../services/attachment';
 import type { ChatMessage } from './useChatbot';
 
 /* Ana sayfadaki büyük kart (Notion'daki ürün görselinin yerinde): açık mavi
@@ -14,16 +16,20 @@ import type { ChatMessage } from './useChatbot';
 
 // makapaka logosu: her temada beyaz yuvarlak, ince gri kenar çizgisi ve
 // siyah yüz (iki göz ve L biçiminde burun); beyaz zeminde de seçilir
-const MakapakaLogo = ({ className = 'hc2-logo' }: { className?: string }) => (
-    <svg viewBox="0 0 1080 1080" className={className} aria-hidden="true">
-        <circle className="mk-bg" cx="540" cy="540" r="505" fill="#ffffff" stroke="#c9cbd0" strokeWidth="70" />
-        <g className="mk-fg" fill="#111113" transform="translate(540 540) scale(0.78) translate(-1000 -520)">
-            <circle cx="686" cy="524" r="82" />
-            <circle cx="1314" cy="524" r="82" />
-            <path d="M852 330h84v296h190v84H852z" />
-        </g>
+// eklenen dosya için sade belge ikonu
+const FileIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 3h8l4 4v14H6zM14 3v4h4" />
     </svg>
 );
+
+const XIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M7 7l10 10M17 7L7 17" />
+    </svg>
+);
+
+const MakapakaLogo = ({ className = 'hc2-logo' }: { className?: string }) => <MakapakaFace className={className} />;
 
 const DEMO_Q = 'Talha, dijital dönüşüm kapsamında veriyi iş sonuçlarına nasıl dönüştürüyor?';
 const DEMO_A =
@@ -83,16 +89,47 @@ type WindowProps = {
     shown: ChatMessage[];
     full?: boolean;
     onTitle?: () => void;
-    onPlus?: () => void;
     onClose?: () => void;
     inputRef?: RefObject<HTMLInputElement | null>;
 };
 
-export const MakapakaWindow = ({ shown, full, onTitle, onPlus, onClose, inputRef }: WindowProps) => {
-    const { isTyping, sendMessage } = useChatbot();
+export const MakapakaWindow = ({ shown, full, onTitle, onClose, inputRef }: WindowProps) => {
+    const { isTyping, sendMessage, stop } = useChatbot();
     const [text, setText] = useState('');
     const listRef = useRef<HTMLDivElement>(null);
+    const ownInputRef = useRef<HTMLInputElement>(null);
+    const textRef = inputRef ?? ownInputRef;
     const dictation = useDictation(text, setText);
+    // + ile eklenen dosyalar (görsel, PDF, metin; en fazla 4); gönderilene
+    // kadar mesaj kutusunun üstünde küçük çipler olarak durur
+    const [files, setFiles] = useState<ChatAttachment[]>([]);
+    const [fileError, setFileError] = useState('');
+    const fileRef = useRef<HTMLInputElement>(null);
+
+    const pickFiles = async (list: FileList | null) => {
+        if (!list?.length) return;
+        const next = [...files];
+        let error = '';
+        for (const f of Array.from(list)) {
+            if (next.length >= MAX_FILES) {
+                error = ATTACH_ERROR_TEXT.count;
+                break;
+            }
+            const res = await readAttachment(f);
+            if (typeof res === 'string') {
+                error = ATTACH_ERROR_TEXT[res];
+                continue;
+            }
+            if (next.reduce((n, x) => n + attachmentBytes(x), 0) + attachmentBytes(res) > MAX_TOTAL_BYTES) {
+                error = ATTACH_ERROR_TEXT.total;
+                continue;
+            }
+            next.push(res);
+        }
+        setFiles(next);
+        setFileError(error);
+        textRef.current?.focus();
+    };
 
     useEffect(() => {
         const el = listRef.current;
@@ -102,11 +139,17 @@ export const MakapakaWindow = ({ shown, full, onTitle, onPlus, onClose, inputRef
     const submit = (e?: FormEvent) => {
         e?.preventDefault();
         const q = text.trim();
-        if (!q || isTyping) return;
+        if ((!q && !files.length) || isTyping) return;
         dictation.stop();
-        void sendMessage(q);
+        void sendMessage(q, files);
         setText('');
+        setFiles([]);
+        setFileError('');
+        dictation.clearError();
     };
+
+    // kutunun üstünde gösterilecek tek satırlık durum notu
+    const note = dictation.error || fileError;
 
     return (
         <div className="hc2-window">
@@ -125,7 +168,18 @@ export const MakapakaWindow = ({ shown, full, onTitle, onPlus, onClose, inputRef
                     {shown.map((m, i) =>
                         m.role === 'user' ? (
                             <div key={i} className="hc2-msg hc2-msg-user">
-                                <p>{m.content}</p>
+                                {m.attachments && m.attachments.length > 0 && (
+                                    <div className="hc2-msg-files">
+                                        {m.attachments.map((a, j) =>
+                                            a.preview ? (
+                                                <img key={j} className="hc2-msg-img" src={a.preview} alt={a.name} />
+                                            ) : (
+                                                <span key={j} className="hc2-msg-file"><FileIcon />{a.name}</span>
+                                            ),
+                                        )}
+                                    </div>
+                                )}
+                                {m.content && <p>{m.content}</p>}
                             </div>
                         ) : (
                             <div key={i} className="hc2-msg hc2-msg-bot">
@@ -140,40 +194,124 @@ export const MakapakaWindow = ({ shown, full, onTitle, onPlus, onClose, inputRef
                     )}
                 </div>
 
-                <form className="hc2-composer" onSubmit={submit}>
-                    <button type="button" className="hc2-plus" onClick={onPlus} aria-label="Yeni sohbet aç">
+                <form className={`hc2-composer${dictation.listening ? ' is-listening' : ''}`} onSubmit={submit}>
+                    {/* kutunun hemen üstünde: eklenen dosyalar ve varsa kısa bir not */}
+                    {(files.length > 0 || note) && (
+                        <div className="hc2-above">
+                            {note && (
+                                <p className="hc2-note" role="status">
+                                    <span>{note}</span>
+                                    <button
+                                        type="button"
+                                        className="hc2-attach-x"
+                                        onClick={() => {
+                                            setFileError('');
+                                            dictation.clearError();
+                                        }}
+                                        aria-label="Notu kapat"
+                                    >
+                                        <XIcon />
+                                    </button>
+                                </p>
+                            )}
+                            {files.length > 0 && (
+                                <div className="hc2-attach-row">
+                                    {files.map((f, j) => (
+                                        <div className="hc2-attach" key={`${f.name}-${j}`}>
+                                            {f.preview ? <img src={f.preview} alt="" /> : <FileIcon />}
+                                            <span className="hc2-attach-name">{f.name}</span>
+                                            <button
+                                                type="button"
+                                                className="hc2-attach-x"
+                                                onClick={() => setFiles((all) => all.filter((_, k) => k !== j))}
+                                                aria-label={`${f.name} dosyasını kaldır`}
+                                            >
+                                                <XIcon />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                    <input
+                        ref={fileRef}
+                        type="file"
+                        accept={ACCEPT}
+                        multiple
+                        hidden
+                        onChange={(e) => {
+                            void pickFiles(e.target.files);
+                            e.target.value = '';
+                        }}
+                    />
+                    <button
+                        type="button"
+                        className="hc2-plus"
+                        onClick={() => fileRef.current?.click()}
+                        disabled={files.length >= MAX_FILES}
+                        aria-label="Görsel veya dosya ekle (en fazla 4)"
+                        title={files.length >= MAX_FILES ? 'En fazla 4 dosya' : 'Görsel veya dosya ekle'}
+                    >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                             <path d="M12 5v14M5 12h14" />
                         </svg>
                     </button>
+                    {dictation.listening && (
+                        // dinlerken: soldaki ses dalgası konuşmanın alındığını gösterir
+                        <span className="hc2-wave" aria-hidden="true">
+                            <i /><i /><i /><i />
+                        </span>
+                    )}
                     <PredictiveInput
                         className="hc2-input"
-                        inputRef={inputRef}
+                        inputRef={textRef}
                         value={text}
                         onChange={setText}
                         onSubmit={() => submit()}
                         maxLength={MAX_MESSAGE_LENGTH}
-                        placeholder="Talha hakkında bir şey sor..."
+                        placeholder={dictation.listening ? 'Dinliyorum, konuşabilirsin...' : 'Talha hakkında bir şey sor...'}
                     />
                     {dictation.supported && (
                         <button
                             type="button"
                             className={`hc2-mic${dictation.listening ? ' is-on' : ''}`}
-                            onClick={dictation.toggle}
-                            aria-label={dictation.listening ? 'Dikteyi durdur' : 'Sesle yaz (dikte)'}
+                            // tıklayınca imleç yazı kutusundan çıkmasın
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                                dictation.toggle();
+                                textRef.current?.focus();
+                            }}
+                            aria-label={dictation.listening ? 'Sesle yazmayı bitir' : 'Sesle yaz'}
                             aria-pressed={dictation.listening}
-                            title={dictation.listening ? 'Dinliyorum, durdurmak için tıkla' : 'Sesle yaz'}
+                            title={dictation.listening ? 'Bitirmek için tıkla' : 'Sesle yaz'}
                         >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" />
+                            {dictation.listening ? (
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
+                                </svg>
+                            ) : (
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <rect x="9" y="2.5" width="6" height="11.5" rx="3" />
+                                    <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4.5" />
+                                </svg>
+                            )}
+                        </button>
+                    )}
+                    {isTyping ? (
+                        // cevap yazılırken gönder butonu durdur butonuna döner
+                        <button type="button" className="hc2-send is-stop" onClick={stop} aria-label="Cevabı durdur" title="Durdur">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
+                            </svg>
+                        </button>
+                    ) : (
+                        <button type="submit" className="hc2-send" aria-label="Gönder" disabled={!text.trim() && !files.length}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M12 19V5M6 11l6-6 6 6" />
                             </svg>
                         </button>
                     )}
-                    <button type="submit" className="hc2-send" aria-label="Gönder" disabled={!text.trim() || isTyping}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M12 19V5M6 11l6-6 6 6" />
-                        </svg>
-                    </button>
                 </form>
             </section>
         </div>
@@ -190,7 +328,7 @@ const HeroCard = () => {
         <div className="hc2" role="region" aria-label="Makapaka sohbet penceresi">
             {/* arka plan: açık mavi, yumuşak lekeli stüdyo zemini (CSS ile çizilir) */}
             <div className="hc2-bg" aria-hidden="true" />
-            <MakapakaWindow shown={shown} onTitle={openFullscreen} onPlus={openFullscreen} />
+            <MakapakaWindow shown={shown} onTitle={openFullscreen} />
         </div>
     );
 };

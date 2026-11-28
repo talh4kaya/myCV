@@ -33,24 +33,37 @@ const parseLine = (line: string): ServerEvent | null => {
   return null;
 };
 
+export type OutgoingFile = { name: string; mime: string; data: string };
+
+const TOO_LARGE_MSG = "Eklediğin dosya çok büyük. Daha küçük bir dosyayla tekrar dene.";
+
 export const getGeminiResponseStream = async (
   userMessage: string,
   { onStep, onText }: StreamHandlers,
+  files?: OutgoingFile[],
+  stopSignal?: AbortSignal,
 ): Promise<void> => {
-  // İlk olay için timeout — stream başladıktan sonra zaten hızlı gelir
+  // İlk olay için timeout — stream başladıktan sonra zaten hızlı gelir.
+  // Ziyaretçi "durdur"a basarsa (stopSignal) istek de iptal edilir.
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FIRST_CHUNK_TIMEOUT_MS);
+  const onStop = () => controller.abort();
+  stopSignal?.addEventListener("abort", onStop);
 
   try {
     const res = await fetch(CHAT_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: userMessage }),
+      body: JSON.stringify(files?.length ? { message: userMessage, files } : { message: userMessage }),
       signal: controller.signal,
     });
 
     if (res.status === 429) {
       onText(RATE_LIMIT_MSG);
+      return;
+    }
+    if (res.status === 413) {
+      onText(TOO_LARGE_MSG);
       return;
     }
     if (res.status === 400) {
@@ -80,6 +93,10 @@ export const getGeminiResponseStream = async (
     };
 
     while (true) {
+      if (stopSignal?.aborted) {
+        await reader.cancel().catch(() => {});
+        return;
+      }
       const { done, value } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
@@ -91,10 +108,11 @@ export const getGeminiResponseStream = async (
     }
     handle(buffer);
 
-    if (!receivedText) onText(GENERIC_ERROR_MSG);
+    if (!receivedText && !stopSignal?.aborted) onText(GENERIC_ERROR_MSG);
   } catch {
-    onText(NETWORK_ERROR_MSG);
+    if (!stopSignal?.aborted) onText(NETWORK_ERROR_MSG);
   } finally {
     clearTimeout(timer);
+    stopSignal?.removeEventListener("abort", onStop);
   }
 };

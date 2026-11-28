@@ -110,9 +110,10 @@ const HEADLINE = [
 const COMPETITIONS = [
     { name: 'TEKNOFEST', rank: 'Finalist', medal: 'gold', logo: '/icons/comp/teknofest.png', desc: 'Sağlıkta Yapay Zeka kategorisinde DNA mutasyonlarını sınıflandıran modellerimizle 0.93 ile 0.97 arası AUPRC aldık ve finale kaldık.' },
     { name: 'Data League', rank: 'Türkiye 2.', medal: 'silver', logo: '/icons/comp/dataleague.png', desc: 'Sosyal medyadaki koordineli dezenformasyonu etiketsiz veriyle tespit eden sistemimizle 5 milyondan fazla postu analiz ettik.' },
-    { name: 'GFAST', rank: 'İkincilik', medal: 'silver', logo: '/icons/comp/gfast.png', desc: 'Kestirimci bakım projemizle ikinci olduk ve projeyi gerçek sanayi ortaklarına sunduk.' },
+    { name: 'GFAST', rank: 'Finalist, son 10', logo: '/icons/comp/gfast.png', desc: 'Kestirimci bakım projemizle final etabına kalan son 10 takım arasına girdik ve projeyi gerçek sanayi ortaklarına sunduk.' },
     { name: 'HSD Ideathon', rank: 'İkincilik', medal: 'silver', logo: '/icons/comp/hsd.png', desc: 'Afet koordinasyonu üzerine geliştirdiğimiz fikirle ikinci olduk.' },
-    { name: 'TÜBİTAK 2209-A', rank: 'Sunuldu', logo: '/icons/comp/tubitak-belge.svg', desc: 'Araştırma projemizi TÜBİTAK 2209-A kapsamında sunduk.' },
+    { name: 'TÜBİTAK 2209-A', rank: 'Reddedildi', logo: '/icons/comp/tubitak-belge.svg', desc: "Federe öğrenme projemizi TÜBİTAK 2209-A'ya sunduk; özgün bulunmadığı gerekçesiyle reddedildi." },
+    { name: 'TÜBİTAK 2209-B', rank: 'Değerlendirme aşamasında', logo: '/icons/comp/tubitak-belge.svg', desc: 'Kumaştaki hataları kamerayla bulan görüntü işleme projemizi sunduk, değerlendirme aşamasında.' },
     { name: 'Kaggle', rank: 'Aktif', logo: '/icons/comp/kaggle.png', desc: 'Veri bilimi yarışmalarına düzenli olarak katılıp her yarışmada yeni bir şey öğreniyorum.' },
     { name: 'BTK Hackathon', rank: 'Katılım', logo: '/icons/comp/btk.svg', desc: "BTK Akademi 2026 Hackathon'unda AjanPazar ve FitAI projesiyle takım olarak yer aldık." },
 ];
@@ -122,7 +123,8 @@ const ROADMAP_STEP_MS = 5000;
 const Home = () => {
     const location = useLocation();
     // Yol haritasında seçili durak; açılışta bugünkü iş
-    const [stepIndex, setStepIndex] = useState(0);
+    // deneyimler İhlas Holding'den (şu anki iş) başlar, sonra sırayla ilerler
+    const [stepIndex, setStepIndex] = useState(() => Math.max(0, ROADMAP.findIndex((r) => r.current)));
     // Deneyimler kendi kendine sırayla ilerler (bölüm ekrandayken, 5 sn'de bir);
     // ziyaretçi bir durağa tıkladığı anda otomatik ilerleme tamamen durur.
     const [autoPlay, setAutoPlay] = useState(true);
@@ -309,7 +311,7 @@ const Home = () => {
                 <section className="roadmap" id="experience" ref={roadmapRef}>
                     <div className="roadmap-top">
                         <div className="roadmap-head">
-                            <h2 className="roadmap-title">Deneyimlerim</h2>
+                            <h2 className="roadmap-title">Deneyimlerim.</h2>
                             <p className="roadmap-summary">
                                 Görüntü işlemeyle başlayan yolum, belge işleme ve RAG üzerinden bugün bir holdingin uçtan uca
                                 veri ve yapay zekâ platformuna uzandı. Her durakta bir öncekinin üstüne koyarak ilerliyorum.
