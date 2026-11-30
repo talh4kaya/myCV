@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AreaId } from '../data/areas';
 import type { CompKind } from '../data/competitions';
+import { CrayonAreaIcon, CrayonCompIcon } from './crayonIcons';
 
 /* Alan ikonları, sitenin maskotunun dilinde (IdeaIllustration): gövdesi
    elle çizilmiş gibi hafif oynak bir dikdörtgen, üstünde gülen bir yüz,
@@ -131,7 +132,8 @@ const Mascot = ({ size, className, children }: { size: number; className?: strin
 /* Filtre ikonları: piksel tarzında, elle çizilmiş küçük kare ızgaralar
    (9x9). Her "#" bir kare; kareler arasında ince boşluk var, ikon yazı
    renginde. Maskot çizimlerine dönmek için ICON_STYLE'ı 'mascot' yap. */
-const ICON_STYLE: 'pixel' | 'mascot' = 'pixel';
+// 'crayon': mum boya dokulu çizim ikonlar (crayonIcons.tsx)
+const ICON_STYLE: 'pixel' | 'mascot' | 'crayon' = 'crayon';
 
 const PIXEL_AREA: Record<AreaId, string[]> = {
     // Data Science: büyütecin içinde veri noktaları
@@ -280,7 +282,8 @@ const Pixel = ({ rows, size, className }: { rows: string[]; size: number; classN
 );
 
 export const AreaIcon = ({ area, size = 48, className }: { area: AreaId; size?: number; className?: string }) => (
-    ICON_STYLE === 'pixel'
+    ICON_STYLE === 'crayon' ? <CrayonAreaIcon area={area} size={size} className={className} />
+    : ICON_STYLE === 'pixel'
         ? <Pixel rows={PIXEL_AREA[area]} size={size} className={className} />
         : <Mascot size={size} className={className}>{ICONS[area]}</Mascot>
 );
@@ -329,7 +332,8 @@ const COMP_ICONS: Record<CompKind, ReactNode> = {
 };
 
 export const CompIcon = ({ kind, size = 48, className }: { kind: CompKind; size?: number; className?: string }) => (
-    ICON_STYLE === 'pixel'
+    ICON_STYLE === 'crayon' ? <CrayonCompIcon kind={kind} size={size} className={className} />
+    : ICON_STYLE === 'pixel'
         ? <Pixel rows={PIXEL_COMP[kind]} size={size} className={className} />
         : <Mascot size={size} className={className}>{COMP_ICONS[kind]}</Mascot>
 );
