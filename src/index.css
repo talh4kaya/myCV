@@ -10288,3 +10288,131 @@ body:has(.rs-page) .site-footer {
     padding-inline: var(--page-edge);
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   Navbar, proje sayfaları, blog ve telefon yazı boyları
+   ══════════════════════════════════════════════════════════════════ */
+
+/* siyah temada navbardaki "İletişime Geç" beyaz, yazısı siyah; sayfa
+   kayınca da beyaz kalır */
+:root:not([data-theme="light"]) .nv-cta,
+:root:not([data-theme="light"]) .site-header.is-scrolled .nv-cta {
+  background: #ffffff;
+  color: #09090b;
+  box-shadow: none;
+}
+
+:root:not([data-theme="light"]) .nv-cta:hover,
+:root:not([data-theme="light"]) .site-header.is-scrolled .nv-cta:hover {
+  background: #e4e4e7;
+}
+
+/* blog: "Research, Documents" girişin üstünde */
+.bl-kicker {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+/* ana sayfa projeleri: her proje kendi "sayfası"; ekranın görünen
+   yüksekliği kadar yer, içerik ortada, aralar eşit. Sayfaların sınırında
+   gölgesiz, iki ucu silinen tek bir ince çizgi */
+@media (min-width: 1101px) {
+  .ps-rows {
+    --ps-hair: rgba(255, 255, 255, 0.09);
+    gap: 0;
+    margin-top: 56px;
+  }
+
+  :root[data-theme="light"] .ps-rows {
+    --ps-hair: rgba(0, 0, 0, 0.09);
+  }
+
+  /* görünen alan: ekran yüksekliği eksi 64px navbar; 64px üst ve alt iç
+     boşluk bunun içinde */
+  .ps-row {
+    box-sizing: content-box;
+    min-height: calc(100svh - 64px - 128px);
+    padding-block: 64px;
+    align-content: center;
+  }
+
+  :root .ps-rows .ps-row:not(:last-child)::after,
+  :root .ps-rows .ps-row:last-child::after,
+  :root .ps-rows .ps-row:first-child::before {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ps-hair) 22%, var(--ps-hair) 78%, transparent);
+    -webkit-mask-image: none;
+    mask-image: none;
+    filter: none;
+    opacity: 1;
+    translate: none;
+  }
+
+  :root .ps-rows .ps-row:not(:last-child)::after,
+  :root .ps-rows .ps-row:last-child::after {
+    top: auto;
+    bottom: 0;
+  }
+
+  :root .ps-rows .ps-row:first-child::before {
+    top: 0;
+    bottom: auto;
+  }
+}
+
+/* telefonda Projeler ve Yarışmalarım: yazılar ekrana oranla büyük
+   duruyordu; site ölçeğinin bir alt basamağı (Inter aralıkları korunur) */
+@media (max-width: 760px) {
+  .rs-area-name {
+    font-size: 1rem;
+    letter-spacing: -0.011em;
+  }
+
+  .rs-area-head .rs-caption {
+    font-size: 0.8125rem;
+    letter-spacing: -0.003em;
+  }
+
+  .rs-area-desc {
+    font-size: 0.875rem;
+    letter-spacing: -0.006em;
+  }
+
+  .rs-rows .eb-title {
+    font-size: 1.25rem;
+    letter-spacing: -0.017em;
+  }
+
+  .rs-cards .eb-desc {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    letter-spacing: -0.009em;
+  }
+}
+
+/* telefonda footer: e-posta "Talha Kaya" satırıyla aynı taban çizgisinde;
+   sağ sütunun son satırı sözün son satırıyla aynı çizgide biter */
+@media (max-width: 800px) {
+  .footer-links {
+    padding-top: 1.5px;
+  }
+
+  .footer-time-block {
+    justify-content: flex-end;
+    margin-bottom: -1.7px;
+  }
+}
+
+/* "Katıldığım yarışmalar" yazısı kutulardaki başlıklarla aynı boyda
+   (masaüstünde 19px, telefonda 16px); rengi ve kalınlığı etiket gibi kalır */
+.comp-grid-eyebrow {
+  font-size: 19px;
+  letter-spacing: -0.016em;
+}
+
+@media (max-width: 800px) {
+  .comp-grid-eyebrow {
+    font-size: 16px;
+    letter-spacing: -0.011em;
+  }
+}

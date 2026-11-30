@@ -234,8 +234,8 @@ const Home = () => {
 
                 {/* Katıldığım yarışmalar: ince çerçeveli kutucuklardan ızgara. Üzerine gelince
                     logo renklenir ve orada ne yaptığımız küçük bir kutuda yazar. */}
-                <section className="comp-grid-wrap" id="competitions" aria-label="Katıldığım yarışmalar">
-                    <p className="comp-grid-eyebrow">Katıldığım yarışmalar</p>
+                <section className="comp-grid-wrap" id="competitions" aria-label="Katıldığım Yarışmalar">
+                    <p className="comp-grid-eyebrow">Katıldığım Yarışmalar</p>
                     <ul className="comp-grid">
                         {COMPETITIONS.map((c) => (
                             <li key={c.name}>

@@ -22,10 +22,10 @@ const BlogIndex = () => {
             <main className="rs-page">
                 <div className="bl-wrap">
                     <div className="bl-side">
+                        <p className="bl-kicker">Research, Documents</p>
                         <h1 className="bl-intro">
                             Okuduğum makaleler üzerine notlarım: ne anlatıyorlar, neden önemliler, bende ne bıraktılar.
                         </h1>
-                        <p className="bl-kicker">Research, Documents</p>
                     </div>
                     <ol className="bl-list">
                         {readings.map((r) => (
