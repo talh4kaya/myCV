@@ -1,73 +1,73 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { PROJECTS, type ProjectEntry } from '../data/projectIndex';
+import { useEffect, useMemo } from 'react';
+import { PROJECTS } from '../data/projectIndex';
 import { AREAS, type AreaId } from '../data/areas';
+import type { RailGroup } from '../components/ResearchIndex';
 import { AreaIcon } from '../components/areaIcons';
-import { AreaRail, Eyebrow, RowActions } from '../components/ResearchIndex';
+import { WorkLayout, type WorkItem } from '../components/WorkGrid';
 import { useChatbot } from '../components/useChatbot';
 import SiteHeader from '../components/sections/SiteHeader';
 import SiteFooter from '../components/sections/SiteFooter';
 
-/* Projeler: üstte başlık ve alan şeridi, altında bütün projeler tek bir
-   iki sütunlu listede (bölüm yok; ayırmayı süzgeç yapıyor). Liste ve sırası
-   data/projectIndex'ten; her projenin başlığı ve "Daha fazla bilgi al"
-   butonu projenin kendi sayfasına (/projeler/:id) gider. */
+/* Projeler: solda kategoriler ve sayfanın cümlesi, sağda seçili
+   kategorinin projeleri kart ızgarasında (düzen components/WorkGrid). Liste
+   ve sırası data/projectIndex'ten; her kartın başlığı ve "Daha fazla bilgi
+   al" butonu projenin kendi sayfasına (/projeler/:id) gider. */
 
-// her projenin altında "Daha fazla bilgi al" ve "makapakaya sor"
-const ProjectRow = ({ p }: { p: ProjectEntry }) => {
-    const { openFullscreen, sendMessage, isTyping } = useChatbot();
-    const ask = () => {
-        openFullscreen();
-        if (!isTyping) void sendMessage(`${p.name} projesini anlatır mısın?`);
-    };
-    return (
-        <div className="eb-item cp-row" id={p.id}>
-            <Eyebrow {...p.eyebrow} />
-            <h2 className="eb-title">
-                <Link to={`/projeler/${p.id}`}>{p.name}</Link>
-            </h2>
-            <p className="eb-desc">{p.summary}</p>
-            <RowActions onAsk={ask} moreTo={`/projeler/${p.id}`} />
-        </div>
-    );
+// kategoriler alanlardan; Data Science ve Machine Learning tek kategori
+const MERGED: Record<string, AreaId[]> = {
+    'veri-bilimi': ['veri-bilimi', 'makine-ogrenmesi'],
+    'makine-ogrenmesi': [],
 };
+const CATEGORIES = AREAS
+    .map((a) => {
+        const areas = MERGED[a.id] ?? [a.id];
+        const merged = areas.length > 1;
+        return {
+            id: a.id,
+            areas,
+            name: merged ? 'Data Science & Machine Learning' : a.name,
+            desc: merged ? 'Veri setlerinde örüntü bulma, sınıflandırma ve tahmin modelleri.' : a.desc,
+            icon: merged ? 'makine-ogrenmesi' as AreaId : a.id,
+            count: PROJECTS.filter((p) => areas.includes(p.area)).length,
+        };
+    })
+    .filter((c) => c.count > 0);
 
 const Works = () => {
-    const [active, setActive] = useState<AreaId[]>([]);
+    const { openFullscreen, sendMessage, isTyping } = useChatbot();
     useEffect(() => { window.scrollTo(0, 0); }, []);
 
-    // süzgeç kartları: en az bir projesi olan alanlar
-    const groups = useMemo(() => AREAS
-        .map((a) => ({ ...a, count: PROJECTS.filter((p) => p.area === a.id).length, icon: <AreaIcon area={a.id} size={36} /> }))
-        .filter((g) => g.count > 0), []);
+    const groups: RailGroup[] = useMemo(() => CATEGORIES.map((c) => (
+        { id: c.id, name: c.name, desc: c.desc, count: c.count, icon: <AreaIcon area={c.icon} size={28} /> }
+    )), []);
 
-    // hiçbir alan seçili değilse hepsi; seçiliyse yalnızca o alanlar
-    const list = active.length ? PROJECTS.filter((p) => active.includes(p.area)) : PROJECTS;
+    const groupOf = (area: AreaId) => CATEGORIES.find((c) => c.areas.includes(area))?.id ?? '';
 
-    // seçim sayfayı kaydırmaz; aynı alana tekrar basınca seçim kalkar
-    const toggle = (id: string) =>
-        setActive((cur) => (cur.includes(id as AreaId) ? cur.filter((x) => x !== id) : [...cur, id as AreaId]));
+    const items: WorkItem[] = PROJECTS.map((p) => {
+        return {
+            id: p.id,
+            group: groupOf(p.area),
+            title: p.name,
+            summary: p.summary,
+            eyebrow: p.eyebrow,
+            moreTo: `/projeler/${p.id}`,
+            onAsk: () => {
+                openFullscreen();
+                if (!isTyping) void sendMessage(`${p.name} projesini anlatır mısın?`);
+            },
+        };
+    });
 
     return (
         <>
             <SiteHeader />
-            <main className="rs-page">
-                <AreaRail
-                    headline="Kişisel projelerim ve yaptığım çalışmalar sonucunda ortaya çıkan işler."
-                    label="Alanlar"
-                    groups={groups}
-                    unit="proje"
-                    active={active}
-                    onToggle={toggle}
-                />
-                <section className="rs-list" id="liste" aria-label="Bütün projeler">
-                    <ol className="eb-list rs-rows rs-cards">
-                        {list.map((p) => (
-                            <li key={p.id}><ProjectRow p={p} /></li>
-                        ))}
-                    </ol>
-                </section>
-            </main>
+            <WorkLayout
+                headline={['Kişisel projelerim', 've yaptığım çalışmalar', 'sonucunda ortaya çıkan işler.']}
+                label="Alanlar"
+                listLabel="Projeler"
+                groups={groups}
+                items={items}
+            />
             <SiteFooter />
         </>
     );

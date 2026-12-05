@@ -47,10 +47,10 @@ const fromCompetitions: ProjectEntry[] = COMPETITIONS.flatMap((c) => (c.project
 const ALL: ProjectEntry[] = [...fromStories, ...fromCompetitions];
 
 // sıralama: en üstte öne çıkanlar bu sırayla (Kurumsal Data Lakehouse,
-// Mangala Bot, Çok Dilli Belge OCR, Teknofest); ardından Data Science,
+// Teknofest, Mangala Bot, Çok Dilli Belge OCR); ardından Data Science,
 // Machine Learning, Computer Vision, en sonda kalanlar (kendi sıralarıyla).
 // Projeler sayfasının listesi ve proje sayfasındaki önceki/sonraki bu sırada.
-const PINNED = ['kurumsal-data-lakehouse', 'mangala-botu', 'cok-dilli-belge-ocr', 'teknofest-saglikta-yapay-zeka'];
+const PINNED = ['kurumsal-data-lakehouse', 'teknofest-saglikta-yapay-zeka', 'mangala-botu', 'cok-dilli-belge-ocr'];
 const rank = (p: ProjectEntry) => {
     const pin = PINNED.indexOf(p.id);
     if (pin !== -1) return pin;

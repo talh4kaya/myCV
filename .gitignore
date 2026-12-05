@@ -32,3 +32,6 @@ dist-ssr
 
 # Netlify CLI
 .netlify
+
+# deneme fontları: lisansları yayına izin vermez, yalnızca localhost
+font-trials/

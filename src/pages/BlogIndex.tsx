@@ -4,6 +4,7 @@ import { readings, type Reading } from '../data/readings';
 import { calcReadingTime } from '../components/blogBlocks';
 import SiteHeader from '../components/sections/SiteHeader';
 import SiteFooter from '../components/sections/SiteFooter';
+import { Pyramid } from '../components/Pyramid';
 
 /* Blog: solda kısa bir giriş cümlesi (gri, kayarken yerinde durur), sağda
    ince çizgilerle ayrılmış yazılar (başlık, özet, künye). Yazının üstüne
@@ -24,14 +25,14 @@ const BlogIndex = () => {
                     <div className="bl-side">
                         <p className="bl-kicker">Research, Documents</p>
                         <h1 className="bl-intro">
-                            Okuduğum makaleler üzerine notlarım: ne anlatıyorlar, neden önemliler, bende ne bıraktılar.
+                            <Pyramid text="Okuduğum makaleler üzerine notlarım: ne anlatıyorlar, neden önemliler, bende ne bıraktılar." />
                         </h1>
                     </div>
                     <ol className="bl-list">
                         {readings.map((r) => (
                             <li key={r.id}>
                                 <Link to={`/blog/${r.id}`} className="bl-item">
-                                    <h2 className="bl-title">{r.title}</h2>
+                                    <h2 className="bl-title"><Pyramid text={r.title} /></h2>
                                     <p className="bl-desc">{r.excerpt}</p>
                                     <p className="bl-meta">
                                         {r.source} · {r.year} · {readMinutes(r)} dk okuma

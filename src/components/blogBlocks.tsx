@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { BlogBlock } from '../data/readings';
+import { Pyramid } from './Pyramid';
 
 /* Blog yazılarında ve proje hikâyelerinde ortak kullanılan içerik blokları
    (paragraf, liste, tablo, akış, şema...) ve okuma süresi hesabı. */
@@ -70,9 +71,9 @@ export const headingSlug = (text: string) =>
 export const renderBlock = (block: BlogBlock, i: number, id?: string) => {
     switch (block.type) {
         case 'h2':
-            return <h2 key={i} id={id} className="bdetail-content-h2">{block.text}</h2>;
+            return <h2 key={i} id={id} className="bdetail-content-h2"><Pyramid text={block.text} /></h2>;
         case 'h3':
-            return <h3 key={i} id={id} className="bdetail-content-h3">{block.text}</h3>;
+            return <h3 key={i} id={id} className="bdetail-content-h3"><Pyramid text={block.text} /></h3>;
         case 'p': {
             if (block.link) {
                 const parts = block.text.split(block.link.anchor);

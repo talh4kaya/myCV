@@ -7,6 +7,7 @@ import HeroCard from '../components/HeroCard';
 import SocialDock from '../components/SocialDock';
 import FileBoxIllustration from '../components/FileBoxIllustration';
 import ProjectStory from '../components/ProjectStory';
+import { Pyramid } from '../components/Pyramid';
 import HandsIllustration from '../components/HandsIllustration';
 import IdeaIllustration from '../components/IdeaIllustration';
 import CursorTrail from '../components/CursorTrail';
@@ -15,6 +16,8 @@ import { useChatbot } from '../components/useChatbot';
 // Projeler alanlarına göre kümelenmiş dört sütun (jaeyi'deki "Specialties" gibi).
 // İsimler ve linkler GitHub'daki repolara göre; repo'su olan etikete tıklayınca
 // GitHub'da açılır. Kurum içi projelerin (Lakehouse, Agent, OCR) repo'su yok.
+// bölünmez boşluk: iki kelimeyi aynı satırda tutar (Pyramid bunlardan bölmez)
+const NBSP = String.fromCharCode(0xa0);
 const GH = 'https://github.com/talh4kaya/';
 const SPECIALTIES: { name: string; desc: string; projects: { label: string; href?: string }[] }[] = [
     {
@@ -62,14 +65,13 @@ const SPECIALTIES: { name: string; desc: string; projects: { label: string; href
 ];
 
 // Deneyimlerim yol haritası: soldan sağa, eskiden bugüne
-const ROADMAP: { label: string; org: string; role: string; when: string; text: string; items: string[]; current?: boolean; next?: boolean }[] = [
+const ROADMAP: { label: string; org: string; role: string; when: string; text: string; current?: boolean; next?: boolean }[] = [
     {
         label: 'Arvasis',
         org: 'Arvasis Yazılım Danışmanlık',
         role: 'Makine Öğrenmesi Stajyeri',
         when: '2025',
         text: "Görüntü işleme ve nesne tespiti alanlarında çalıştım. 65 farklı dil için kelime seviyesinde dil tespiti yapabilen bir model geliştirdim. Standart Tesseract'ın yetersiz kaldığı çok dilli belgelerde YOLOv11 ile metin tespiti uygulayarak doğruluk oranını %40'tan %85'in üzerine çıkardım; gürültü temizleme, perspektif düzeltme ve veri çoğaltma gibi ön işleme adımlarını uyguladım.",
-        items: ['65 dilde kelime düzeyinde dil tespiti', 'YOLOv11 ile metin tespiti', 'OCR doğruluğu %40 → %85+'],
     },
     {
         label: 'Dijital Varlıklar',
@@ -77,7 +79,6 @@ const ROADMAP: { label: string; org: string; role: string; when: string; text: s
         role: 'Yazılım Mühendisi Stajyeri',
         when: '2026',
         text: "Türkiye Gazetesi'nin dijital arşivi için VLM tabanlı OCR modelleriyle çalıştım. Kurumsal bir yazılım için native RAG yapısı kurdum; PDF ve web verisini otomatik çıkarma, temizleme ve anlamlı parçalara bölme için bir veri işleme hattı geliştirdim. BGE-M3 ve Qdrant ile 400'den fazla doküman parçasını semantik aramaya hazır hale getirdim, iki katmanlı bir mükerrer tespit algoritmasıyla veri kalitesini artırdım.",
-        items: ['Gazete arşivi için VLM tabanlı OCR', 'Native RAG ve veri işleme hattı', 'BGE-M3 + Qdrant ile semantik arama'],
     },
     {
         label: 'İhlas Holding',
@@ -85,7 +86,6 @@ const ROADMAP: { label: string; org: string; role: string; when: string; text: s
         role: 'Yapay Zekâ ve Veri Mühendisliği',
         when: '2026, devam ediyor',
         text: "Holdingin uçtan uca veri, yetki ve yapay zekâ platformunu kuruyorum. İştiraklerin verisini katmanlı bir lakehouse'ta topladım; satır, kolon ve belge düzeyinde merkezî yetkilendirmeyi kurdum. Üstüne, kullanıcının kendi yetkisiyle çalışan; MCP araçları, RAG ve A2A agent'larından oluşan kurumsal yapay zekâ katmanını geliştirdim.",
-        items: ['Katmanlı lakehouse ve merkezî yetkilendirme', "MCP, RAG ve A2A agent'larıyla yapay zekâ katmanı", 'Kullanıcının yetkisiyle çalışan asistanlar'],
         current: true,
     },
     {
@@ -94,17 +94,13 @@ const ROADMAP: { label: string; org: string; role: string; when: string; text: s
         role: 'Yeni projeler',
         when: 'Yakında',
         text: 'Yeni projelere ve iş birliklerine açığım. Veriyle ilgili çözmek istediğin bir problem varsa birlikte bakalım.',
-        items: ['Birlikte çalışmaya açığım'],
         next: true,
     },
 ];
 
-// Ana başlık: iki satır
-// Ana başlık (Notion'daki gibi kısa ve iki satır); tanıtım cümlesi altındaki açıklamada
-const HEADLINE = [
-    'I turn raw data into',
-    'intelligent AI solutions.',
-];
+// Ana başlık (Notion'daki gibi kısa, en az iki satır, alta doğru uzayan
+// piramit); tanıtım cümlesi altındaki açıklamada
+const HEADLINE = 'I turn raw data into intelligent AI solutions.';
 
 // Kartın altındaki logo duvarı: katıldığım yarışmalar (Notion'daki müşteri logoları gibi)
 const COMPETITIONS = [
@@ -179,20 +175,17 @@ const Home = () => {
                     <div className="hero-title-wrap">
                         {/* Notion'daki gibi: ortalı, büyük, iki satır; sayfa açılınca kelimeler
                             alttan sırayla belirir. */}
-                        <h1 aria-label={HEADLINE.join(' ')}>
-                            {HEADLINE.map((line, li) => (
-                                <span key={li} aria-hidden="true">
-                                    {li > 0 && <br />}
-                                    {line.split(' ').map((word, wi, arr) => (
-                                        <span key={wi}>
-                                            <span className="h1-word" style={{ '--i': li * 8 + wi } as CSSProperties}>
-                                                <span>{word}</span>
-                                            </span>
-                                            {(wi < arr.length - 1 || li < HEADLINE.length - 1) && ' '}
-                                        </span>
-                                    ))}
-                                </span>
-                            ))}
+                        <h1 aria-label={HEADLINE}>
+                            <Pyramid
+                                text={HEADLINE}
+                                minLines={2}
+                                hidden
+                                renderWord={(word, i) => (
+                                    <span className="h1-word" style={{ '--i': i } as CSSProperties}>
+                                        <span>{word}</span>
+                                    </span>
+                                )}
+                            />
                         </h1>
                     </div>
 
@@ -279,8 +272,7 @@ const Home = () => {
                         <div>
                             <p className="specialties-eyebrow">Tüm projelerim</p>
                             <h2 className="specialties-statement">
-                                Veriyle başlayan her problemi, şirketlerin her gün kullandığı yapay zekâ çözümlerine
-                                dönüştürüyorum.
+                                <Pyramid text={'Veriyle başlayan her problemi, şirketlerin her' + NBSP + 'gün kullandığı yapay zekâ çözümlerine dönüştürüyorum.'} lines={2} minSize={20} />
                             </h2>
                         </div>
                         <IdeaIllustration className="specialties-illustration" />
@@ -356,12 +348,6 @@ const Home = () => {
                         </div>
                         <div>
                             <p className="roadmap-detail-text">{ROADMAP[stepIndex].text}</p>
-                            {/* sıradaki durakta yalnızca kısa yazı var, madde listesi yok */}
-                            {!ROADMAP[stepIndex].next && (
-                                <ul className="roadmap-detail-items">
-                                    {ROADMAP[stepIndex].items.map((it) => <li key={it}>{it}</li>)}
-                                </ul>
-                            )}
                         </div>
                     </div>
                 </section>

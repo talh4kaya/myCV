@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ARCH, type Arch } from '../data/architecture';
 import { Chip } from './archChips';
 import { RowActions } from './ResearchIndex';
+import { Pyramid } from './Pyramid';
 
 /* "Aktif kullanılan projelerim": her proje bir satır. Bir yanda yazı, öbür
    yanda projenin mimari şeması; şemadaki kutularda kullanılan teknolojilerin
@@ -64,7 +65,7 @@ const ProjectStory = ({ onAsk }: { onAsk: (title: string) => void }) => (
                     {/* büyük, aşağı doğru saydamlaşan proje numarası */}
                     <span className="ps-bignum" aria-hidden="true">{i + 1}</span>
                     <p className="ps-step">{p.org}</p>
-                    <h3 className="ps-title">{p.title}</h3>
+                    <h3 className="ps-title"><Pyramid text={p.title} /></h3>
                     <p className="ps-text">{ARCH[p.id].text}</p>
                     <RowActions onAsk={() => onAsk(p.ask)} moreTo={`/projeler/${p.id}`} />
                 </div>
@@ -82,7 +83,7 @@ export const ProjectShowcase = ({ title, text, arch, top, onAsk }: ShowcaseProps
         <article className="ps-row">
             <div className="ps-copy">
                 <div className="ps-step pd-step">{top}</div>
-                <h1 className="ps-title">{title}</h1>
+                <h1 className="ps-title"><Pyramid text={title} /></h1>
                 <p className="ps-text">{text}</p>
                 <button type="button" className="ps-ask" onClick={onAsk}>
                     <span className="ps-ask-text">makapakaya sor</span>

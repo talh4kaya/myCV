@@ -1,18 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
-import { COMPETITIONS, COMP_KINDS, type CompKind, type Competition } from '../data/competitions';
-import { AreaRail, Eyebrow, RowActions } from '../components/ResearchIndex';
+import { useEffect, useMemo } from 'react';
+import { COMPETITIONS, COMP_KINDS, type Competition } from '../data/competitions';
 import { projectIdForCompetition } from '../data/projectIndex';
 import { CompIcon } from '../components/areaIcons';
+import { WorkLayout, type WorkItem } from '../components/WorkGrid';
 import { useChatbot } from '../components/useChatbot';
 import SiteHeader from '../components/sections/SiteHeader';
 import SiteFooter from '../components/sections/SiteFooter';
 
-/* Yarışmalarım: Projeler sayfasıyla aynı düzen. Köşeli tırnaklı başlık,
-   yarışma türüne göre süzgeç kartları (Datathon, Araştırma, Ideathon &
-   Hackathon, Girişimcilik), altında bütün yarışmalar tek bir iki
-   sütunlu listede; bölüm yok, ayırmayı süzgeç yapıyor. Her yarışmada logo,
-   derece ve alt başlık, sonra eşit uzunlukta bir açıklama ve sağ altta
-   "Daha fazla bilgi al" ile "makapakaya sor". */
+/* Yarışmalarım: Projeler sayfasıyla aynı düzen (components/WorkGrid).
+   Solda yarışma türüne göre süzgeç (Datathon, Araştırma, Ideathon &
+   Hackathon, Girişimcilik) ve sayfanın cümlesi, sağda seçili türün
+   yarışmaları kart ızgarasında. Her kartta logo, derece ve alt başlık, açıklama,
+   "Daha fazla bilgi al" (proje sayfası varsa) ve "makapakaya sor". */
 
 // tek liste: önce Datathon, sonra Girişimcilik, Ideathon & Hackathon,
 // Araştırma; tür içinde önce derece alınanlar (verideki sıra)
@@ -22,63 +21,47 @@ const ORDERED = COMPETITIONS
     .sort((a, b) => kindIndex(a.c) - kindIndex(b.c) || a.i - b.i)
     .map(({ c }) => c);
 
-const CompetitionRow = ({ c }: { c: Competition }) => {
-    const { openFullscreen, sendMessage, isTyping } = useChatbot();
-    const pid = projectIdForCompetition(c);
-    const eyebrow = { logo: c.logo, logoText: c.logoText, badge: c.rank, tier: c.tier, sub: c.sub };
-    const ask = () => {
-        openFullscreen();
-        if (!isTyping) void sendMessage(`${c.title} yarışmasını anlatır mısın?`);
-    };
-
-    return (
-        <article className="eb-item cp-row" id={c.slug}>
-            <Eyebrow {...eyebrow} />
-            <h2 className="eb-title">{c.title}</h2>
-            <p className="eb-desc">{c.summary}</p>
-
-            <RowActions onAsk={ask} moreTo={pid ? `/projeler/${pid}` : undefined} />
-        </article>
-    );
-};
-
 const Competitions = () => {
-    const [active, setActive] = useState<CompKind[]>([]);
-    useEffect(() => {
-        window.scrollTo(0, 0);
-    }, []);
+    const { openFullscreen, sendMessage, isTyping } = useChatbot();
+    useEffect(() => { window.scrollTo(0, 0); }, []);
 
-    // süzgeç kartları: en az bir yarışması olan türler
+    // süzgeç: en az bir yarışması olan türler
     const groups = useMemo(() => COMP_KINDS
-        .map((k) => ({ ...k, count: COMPETITIONS.filter((c) => c.kind === k.id).length, icon: <CompIcon kind={k.id} size={36} /> }))
+        .map((k) => ({ ...k, count: COMPETITIONS.filter((c) => c.kind === k.id).length, icon: <CompIcon kind={k.id} size={28} /> }))
         .filter((g) => g.count > 0), []);
 
-    // seçim sayfayı kaydırmaz; aynı karta tekrar basınca seçim kalkar
-    const toggle = (id: string) =>
-        setActive((cur) => (cur.includes(id as CompKind) ? cur.filter((x) => x !== id) : [...cur, id as CompKind]));
-
-    const list = active.length ? ORDERED.filter((c) => active.includes(c.kind)) : ORDERED;
+    const items: WorkItem[] = ORDERED.map((c) => {
+        const pid = projectIdForCompetition(c);
+        return {
+            id: c.slug,
+            group: c.kind,
+            title: c.title,
+            summary: c.summary,
+            eyebrow: { logo: c.logo, logoText: c.logoText, badge: c.rank, tier: c.tier, sub: c.sub },
+            details: [
+                { label: 'Ne yaptık', text: c.what },
+                { label: 'Neden', text: c.why },
+                { label: 'Nasıl', text: c.how },
+                { label: 'Sonuç', text: c.result },
+            ],
+            moreTo: pid ? `/projeler/${pid}` : undefined,
+            onAsk: () => {
+                openFullscreen();
+                if (!isTyping) void sendMessage(`${c.title} yarışmasını anlatır mısın?`);
+            },
+        };
+    });
 
     return (
         <>
             <SiteHeader />
-            <main className="rs-page">
-                <AreaRail
-                    headline="Katıldığım yarışmalar, aldığım dereceler ve her birinde öğrendiklerim."
-                    label="Yarışma türleri"
-                    groups={groups}
-                    unit="yarışma"
-                    active={active}
-                    onToggle={toggle}
-                />
-                <section className="rs-list" aria-label="Bütün yarışmalar">
-                    <ol className="eb-list rs-rows rs-cards">
-                        {list.map((c) => (
-                            <li key={c.slug}><CompetitionRow c={c} /></li>
-                        ))}
-                    </ol>
-                </section>
-            </main>
+            <WorkLayout
+                headline={['Yarışmalarım,', 'aldığım dereceler ve', 'her birinde öğrendiklerim.']}
+                label="Yarışma türleri"
+                listLabel="Yarışmalar"
+                groups={groups}
+                items={items}
+            />
             <SiteFooter />
         </>
     );

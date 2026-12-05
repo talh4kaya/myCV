@@ -9,6 +9,7 @@ import { Eyebrow } from '../components/ResearchIndex';
 import { useChatbot } from '../components/useChatbot';
 import SiteHeader from '../components/sections/SiteHeader';
 import SiteFooter from '../components/sections/SiteFooter';
+import { Pyramid } from '../components/Pyramid';
 
 /* Her projenin kendi sayfası (/projeler/:id), Projeler sayfasıyla aynı dilde:
    üstte geri bağlantısı; sonra ana sayfadaki "Aktif kullanılan projelerim"
@@ -48,7 +49,7 @@ const ProjectPage = ({ id }: { id: string | undefined }) => {
                     <>
                         
                         <div className="pd-map">
-                            <h1 className="pd-title">{project.name}</h1>
+                            <h1 className="pd-title"><Pyramid text={project.name} /></h1>
                             <ProjectMapIntro text={project.summary} />
                             {project.id === 'mangala-botu' && (
                                 <Suspense fallback={null}>

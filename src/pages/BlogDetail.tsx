@@ -5,6 +5,7 @@ import { calcReadingTime, headingSlug, renderBlock } from '../components/blogBlo
 import BlogToc, { type TocItem } from '../components/BlogToc';
 import SiteHeader from '../components/sections/SiteHeader';
 import SiteFooter from '../components/sections/SiteFooter';
+import { Pyramid } from '../components/Pyramid';
 
 /* ---------- main component ---------- */
 // Bir yazıdan diğerine geçerken her yazı temiz başlasın diye key={id}
@@ -67,7 +68,7 @@ const BlogPost = ({ id }: { id: string | undefined }) => {
                     {/* Başlık */}
                     <header className="bdetail-head">
                         <p className="bdetail-tags">{post.tags.join(' · ')}</p>
-                        <h1 className="bdetail-title">{post.title}</h1>
+                        <h1 className="bdetail-title"><Pyramid text={post.title} /></h1>
                         <p className="bdetail-source">{post.source} · {post.year}</p>
                         <p className="bdetail-authors">{post.authors}</p>
 
@@ -107,7 +108,7 @@ const BlogPost = ({ id }: { id: string | undefined }) => {
                     {/* Özet */}
                     <div className="bdetail-section">
                         <h2 className="bdetail-section-title">Ne Hakkında?</h2>
-                        {post.excerpt && <p className="bdetail-excerpt">{post.excerpt}</p>}
+                        {post.excerpt && <p className="bdetail-excerpt"><Pyramid text={post.excerpt} /></p>}
                     </div>
 
                     {/* Uzun blog yazısı varsa */}

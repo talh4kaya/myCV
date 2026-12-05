@@ -324,12 +324,15 @@ section[id] {
 }
 
 /* jaeyi.studio'daki gibi: her kelime kendi kutusunda alttan yukarı kayarak belirir */
+/* kelime kutusu taşanı keser (yükselme animasyonu); altında g, y, ş gibi
+   harflerin kuyruğuna yetecek pay var, düzeni etkilemesin diye eksi
+   boşlukla geri alınır */
 .hero h1 .h1-word {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
 }
 
 .hero h1 .h1-word > span {
@@ -340,7 +343,8 @@ section[id] {
 
 @keyframes h1-word-rise {
   from {
-    transform: translateY(105%);
+    /* kelime, alttaki payın da altında bekler: başta hiç görünmez */
+    transform: translateY(calc(100% + 0.35em));
   }
 
   to {
@@ -2795,7 +2799,7 @@ section[id] {
 }
 
 .specialties-statement {
-  max-width: 760px;
+  max-width: 850px;
   margin-top: 16px;
   font-size: 30px;
   font-weight: 600;
@@ -3118,28 +3122,6 @@ section[id] {
   line-height: 1.25;
   letter-spacing: -0.016em;
   color: var(--text);
-}
-
-.roadmap-detail-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 18px;
-  list-style: none;
-}
-
-.roadmap-detail-items li {
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: var(--btn-secondary-bg);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: -0.001em;
-  color: var(--text);
-}
-
-:root[data-theme="light"] .roadmap-detail-items li {
-  background: rgba(0, 0, 0, 0.06);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5290,6 +5272,13 @@ body:has(.rs-page) .site-footer {
   gap: 24px;
 }
 
+/* cümle sütunu çizimin yanındaki bütün yeri alır; cümle iki satırdır
+   (Pyramid lines=2), sığmazsa yazı küçülür */
+.specialties-top > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .specialties-illustration {
   flex: none;
   /* yürüyen karakter: yatay çizim, yüksekliği defterle aynı (~110px) */
@@ -5568,16 +5557,6 @@ body:has(.rs-page) .site-footer {
     letter-spacing: -0.016em;
   }
 
-  .roadmap-detail-items {
-    gap: 8px;
-  }
-
-  .roadmap-detail-items li {
-    padding: 6px 10px;
-    font-size: 13px;
-    font-weight: 500;
-  }
-
   /* hakkımda yazısı: daha okunur */
   .about-text > p {
     font-size: 18px;
@@ -5657,7 +5636,6 @@ body:has(.rs-page) .site-footer {
   .ps-node,
   .roadmap-role,
   .roadmap-detail-role,
-  .roadmap-detail-items li,
   .site-footer,
   .site-footer p,
   .footer-time,
@@ -10495,6 +10473,19 @@ body:has(.rs-page) .site-footer {
     content: none;
   }
 
+  /* yalnızca projelerin arasında birer ince çizgi: 1 ile 2, 2 ile 3 */
+  :root .ps-stage .ps-row:nth-child(n) + .ps-row:nth-child(n)::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--border);
+    -webkit-mask-image: none;
+    mask-image: none;
+    filter: none;
+    translate: none;
+  }
+
   /* tüm projelerim ve deneyimler: projelerle aynı üst boşluk */
   .home-main .specialties,
   .home-main .roadmap {
@@ -10508,5 +10499,580 @@ body:has(.rs-page) .site-footer {
 
   .home-main .roadmap {
     margin-top: 0;
+  }
+}
+
+/* piramit başlıklar (components/Pyramid): her satır kendi satırında,
+   kırılmaz; satırları bileşen ölçerek böler */
+.pyr {
+  display: block;
+}
+
+.pyr-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* genişlik ölçülürken satırlar normal kırılır */
+.pyr.is-measure .pyr-line {
+  display: inline;
+  white-space: normal;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PROJELER ve YARIŞMALAR: tek ekran, iki sütun (components/WorkGrid)
+   Solda kategori listesi (üstte) ve sayfanın cümlesi (dipte), sağda
+   seçili kategorinin işleri.
+
+   hizalar
+   - düzen menünün altında kalan ekranı tam doldurur (100svh - 64px);
+     footer kaydırınca görünür, kategori değişince yeri oynamaz
+   - kartlar "Alanlar" yazısının altındaki ilk çizgide başlar
+   - kartların alt kenarı cümlenin son satırının çizgisinde biter
+   - kartın açıklaması kalan yere sığan kadar satır (WorkGrid ölçer);
+     kartta boş alan kalmaz. Butonlar sağa yaslı
+
+   ölçek (φ = 1.618)
+   sütunlar      sol : sağ = 1 : √φ (1.272), sol %44
+   boşluklar     Fibonacci: 8, 13, 21, 34, 55 px
+   yazı          her basamak √φ katı: 13, 16, 20, 26, 33, 42, 53 px
+                 sayfa cümlesi 53, kategori 26, "Alanlar" 20; kartta
+                 başlık 42 / 33 / 26 / 20 (tek, tam, yarım, kalabalık),
+                 açıklama 20 / 17 / 16
+   kalınlık      büyük yazı ince (500), küçük başlık 600, metin 400
+   satır aralığı büyük yazı 1.1, başlık 1.2, metin φ
+   ══════════════════════════════════════════════════════════════════ */
+.wk-page {
+  --wk-pad: 34px;
+  /* "Alanlar" satırının yüksekliği ve altındaki boşluk: kartlar bunun
+     altından, listenin ilk çizgisinden başlar */
+  --wk-label: calc(1.25rem * 1.272 + 13px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.272fr);
+  grid-template-rows: 1fr;
+  column-gap: 55px;
+  box-sizing: border-box;
+  min-height: calc(100svh - 64px);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-edge);
+}
+
+/* sol sütun: liste üstte, cümle dipte */
+.wk-side {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 34px;
+  padding-block: var(--wk-pad);
+}
+
+.wk-filter-label {
+  margin-bottom: 13px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.272;
+  letter-spacing: -0.017em;
+  color: var(--text-dim);
+}
+
+.wk-filter ul {
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+/* kategori satırı: ikon, ad, sayı. Seçili olan tam renkte, diğerleri soluk */
+.wk-f {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 13px;
+  width: 100%;
+  min-height: clamp(55px, 7.6svh, 68px);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  text-align: start;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.wk-f-icon {
+  display: flex;
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+
+.wk-f-icon > svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.wk-f-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wk-f-count {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.wk-f:hover,
+.wk-f.is-on {
+  color: var(--text);
+}
+
+.wk-f:hover .wk-f-icon,
+.wk-f.is-on .wk-f-icon {
+  opacity: 1;
+}
+
+.wk-f.is-on .wk-f-count {
+  color: var(--text);
+}
+
+.wk-f:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* sayfanın cümlesi sütunun dibinde. Satır kutusu harflerin üst ve
+   oturduğu çizgide biter: son satırın çizgisi listenin son çizgisiyle
+   tam hizalı */
+.wk-headline {
+  max-width: none;
+  margin-bottom: 0;
+  font-size: clamp(1.875rem, min(0.9rem + 2.6vw, 5.6svh), 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+  text-box: trim-both cap alphabetic;
+}
+
+/* piramit: her satır kendi satırında, kırılmaz; satır genişliği yazısı
+   kadar (WorkGrid en genişini ölçüp sütuna sığdırır) */
+.wk-hl-line {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+}
+
+.wk-headline.is-wrap .wk-hl-line {
+  display: inline;
+  white-space: normal;
+}
+
+/* text-box'ı bilmeyen tarayıcıda: Inter'de son satırın çizgisi satır
+   kutusunun 0.187em üstünde */
+@supports not (text-box: trim-both cap alphabetic) {
+  .wk-headline {
+    margin-bottom: -0.187em;
+  }
+}
+
+/* ── işler: açılır kapanır liste. Her iş bir satır; satırlar kategori
+   listesindeki gibi ince çizgilerle ayrılır. İlk çizgi "Alanlar"ın
+   altındaki çizgide, son çizgi cümlenin son satırının oturduğu çizgide.
+   Her an bir iş açık: kalan yüksekliğin hepsini o alır; kapalı işler
+   yalnızca künye ve başlık kadar, başlıkları soluk. Yükseklikleri
+   WorkGrid verir, açılıp kapanma burada yaylı bir geçişle.
+   Yazılar tek taban boydan (--wk-s, açıklamanın boyu) sabit oranla türer:
+   başlık ×1.5 (tek işte ×2), künye ×0.8125, aralar ×0.5 ile ×1.25.
+   WorkGrid her sekmede, açıklamaların açık hâlde tam sığdığı en büyük
+   boyu seçer (15 ile 21px). Dar ekranda 16px, bütün işler açık ── */
+.wk-list {
+  --wk-s: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: calc(var(--wk-pad) + var(--wk-label)) 0 var(--wk-pad);
+}
+
+/* listenin boyu sayfadan gelir, içindekilerden değil */
+.wk-list > ul {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: 0;
+  min-height: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.wk-row {
+  --wk-py: calc(var(--wk-s) * 1.25);
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--wk-py) 0;
+}
+
+/* alt çizgi: açık işte de aynı soluk renk */
+.wk-row::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+
+/* üst kısım: künye ve başlık, hep görünür */
+.wk-row-head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* künye: logo, derece ya da durum, kurum; hep tek satır, kurum adı
+   sığmazsa üç noktayla biter */
+.wk-row .cp-eyebrow {
+  flex-wrap: nowrap;
+  min-width: 0;
+  margin-bottom: calc(var(--wk-s) * 0.5);
+  font-size: max(12px, calc(var(--wk-s) * 0.8125));
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0.55;
+}
+
+.wk-row .cp-eyebrow > * {
+  flex: none;
+}
+
+.wk-row .cp-eyebrow > .cp-sub {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wk-row .cp-logo {
+  height: max(16px, calc(var(--wk-s) * 1.25));
+}
+
+.wk-title {
+  font-size: calc(var(--wk-s) * 1.5);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+  color: var(--text-dim);
+}
+
+.wk-row.is-solo .wk-title {
+  font-size: calc(var(--wk-s) * 2);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.wk-row.is-open .wk-title {
+  color: var(--text);
+}
+
+.wk-row.is-open .cp-eyebrow {
+  opacity: 1;
+}
+
+/* satırın tamamı işin sayfasına gider: başlık bağlantısı satırı kaplar */
+.wk-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.wk-link:focus-visible {
+  outline: none;
+}
+
+.wk-link:focus-visible::after {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* gövde: açıklama, ayrıntılar ve butonlar; kapalı işte görünmez, açılınca
+   biraz aşağıdan belirir */
+.wk-row-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: calc(var(--wk-s) * 0.75);
+  opacity: 0;
+  translate: 0 8px;
+}
+
+.wk-row.is-open .wk-row-body {
+  opacity: 1;
+  translate: none;
+}
+
+/* açıklama açık işte kalan yere sığan kadar satırla kesilir (WorkGrid
+   ölçer) */
+.wk-desc-box {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-bottom: calc(var(--wk-s) * 1.25);
+  overflow: hidden;
+}
+
+.wk-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 75ch;
+  font-size: var(--wk-s);
+  line-height: 1.6;
+  letter-spacing: -0.011em;
+  color: var(--text-dim);
+}
+
+.wk-row.is-solo .wk-desc {
+  font-size: calc(var(--wk-s) * 1.125);
+  letter-spacing: -0.014em;
+}
+
+/* tek iş: ne, neden, nasıl, sonuç; iki sütun */
+.wk-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 21px 34px;
+  margin-bottom: 21px;
+}
+
+.wk-details dt {
+  margin-bottom: 5px;
+  font-size: max(12px, calc(var(--wk-s) * 0.8125));
+  font-weight: 600;
+  line-height: 1.272;
+  color: var(--text);
+}
+
+.wk-details dd {
+  font-size: var(--wk-s);
+  line-height: 1.6;
+  letter-spacing: -0.011em;
+  color: var(--text-dim);
+}
+
+/* butonlar açık işin sağ altında, bağlantının üstünde */
+.wk-row .rs-actions {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  margin-top: auto;
+}
+
+.wk-row .rs-ask {
+  white-space: nowrap;
+}
+
+/* açılıp kapanma: yükseklik yaylı, başlık rengi ve gövde yumuşak */
+@media (prefers-reduced-motion: no-preference) {
+  .wk-row {
+    transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .wk-title,
+  .wk-row .cp-eyebrow {
+    transition: color 0.3s ease, opacity 0.3s ease;
+  }
+
+  .wk-row-body {
+    transition: opacity 0.15s ease, translate 0.15s ease;
+  }
+
+  .wk-row.is-open .wk-row-body {
+    transition: opacity 0.4s ease 0.12s, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s;
+  }
+}
+
+/* ── kısa ekran (820px altı): satır içi boşluklar ve tek işin ne, neden,
+   nasıl, sonuç bölümü bir basamak sıkı ── */
+@media (min-width: 1200px) and (max-height: 820px) {
+  .wk-row {
+    --wk-py: calc(var(--wk-s) * 0.75);
+  }
+
+  .wk-details {
+    gap: 13px 34px;
+    margin-bottom: 13px;
+  }
+
+  .wk-details dd {
+    line-height: 1.5;
+  }
+}
+
+/* çok kısa ekranda (700px altı) sayfanın üst ve alt boşluğu 21px */
+@media (min-width: 1200px) and (max-height: 700px) {
+  .wk-page {
+    --wk-pad: 21px;
+  }
+}
+
+/* ── tablet ve dar pencere (1200px altı): tek sütun; üstte cümle, altında
+   kategoriler ve kartlar; kartlar yazıları kadar ── */
+@media (max-width: 1199px) {
+  .wk-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    min-height: 0;
+  }
+
+  .wk-side {
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    gap: 34px;
+    padding-block: clamp(34px, 5.5vw, 55px) 0;
+  }
+
+  .wk-headline {
+    font-size: clamp(1.875rem, 0.9rem + 2.7vw, 2.375rem);
+  }
+
+  .wk-filter-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* kategoriler yan yana yuvarlak düğmeler */
+  .wk-filter ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 0;
+  }
+
+  .wk-f {
+    grid-template-columns: auto auto auto;
+    column-gap: 8px;
+    width: auto;
+    min-height: 42px;
+    padding: 0 16px 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 1rem;
+  }
+
+  .wk-f.is-on {
+    border-color: var(--text);
+  }
+
+  .wk-f-icon > svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .wk-f-count {
+    font-size: 0.8125rem;
+  }
+
+  /* liste aşağı akar: bütün işler açık, yazıları kadar; başlık üstte,
+     künye altında, açıklama kesilmeden tam; butonlar altta sağda */
+  .wk-list {
+    padding: 34px 0 55px;
+  }
+
+  .wk-list > ul {
+    display: block;
+    height: auto;
+  }
+
+  .wk-row {
+    overflow: visible;
+    padding: 21px 0;
+  }
+
+  .wk-title {
+    order: -1;
+  }
+
+  .wk-row .cp-eyebrow {
+    margin: 8px 0 0;
+  }
+
+  .wk-row-body {
+    flex: none;
+    padding-top: 13px;
+  }
+
+  .wk-desc-box {
+    margin-bottom: 13px;
+    overflow: visible;
+  }
+
+  .wk-desc {
+    display: block;
+  }
+}
+
+/* ── telefon: satırlar arası biraz daha açık (26px); başlık 20px, yazı
+   16px; butonlar alt alta, tam genişlik ── */
+@media (max-width: 640px) {
+  .wk-row {
+    padding: 26px 0;
+  }
+
+  .wk-title,
+  .wk-row.is-solo .wk-title {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .wk-desc,
+  .wk-row.is-solo .wk-desc {
+    font-size: 1rem;
+  }
+
+  .wk-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wk-row .rs-actions {
+    grid-auto-flow: row;
+    align-self: stretch;
+  }
+}
+
+/* ana sayfa projeleri, dar ekranda: projelerin arasında birer ince çizgi
+   (1 ile 2, 2 ile 3), iki projenin arasındaki boşluğun tam ortasında */
+@media (max-width: 1100px), (max-height: 699px) {
+  .ps-stage {
+    --ps-split: 36px;
+    gap: var(--ps-split);
+  }
+
+  .ps-stage > .ps-row + .ps-row {
+    padding-top: var(--ps-split);
+    border-top: 1px solid var(--border);
   }
 }
