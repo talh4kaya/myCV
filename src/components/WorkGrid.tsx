@@ -290,7 +290,11 @@ const useListMode = () => useSyncExternalStore(subscribeList, () => window.match
 export const WorkLayout = ({ headline, label, listLabel, groups, items }: Props) => {
     const isList = useListMode();
     const headRef = useFitHeadline();
-    const [picked, setPicked] = useState<string[]>(() => (groups[0] ? [groups[0].id] : []));
+    // dar ekranda başta bütün kategoriler seçili (her iş görünür), geniş
+    // ekranda yalnızca ilki
+    const [picked, setPicked] = useState<string[]>(() => (
+        window.matchMedia(LIST_QUERY).matches ? groups.map((g) => g.id) : groups.slice(0, 1).map((g) => g.id)
+    ));
     // geniş ekrana dönülürse seçilenlerden yalnızca ilki (liste sırasıyla)
     const ordered = groups.filter((g) => picked.includes(g.id)).map((g) => g.id);
     const active = isList ? ordered : ordered.slice(0, 1);

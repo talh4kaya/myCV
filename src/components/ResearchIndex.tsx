@@ -43,9 +43,11 @@ export const RowActions = ({ onAsk, moreTo }: { onAsk: () => void; moreTo?: stri
         {moreTo && (
             <Link to={moreTo} className="rs-ask rs-more">
                 <span className="rs-ask-label">Daha fazla bilgi al</span>
-                <svg className="rs-more-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M3 8h9.5M8.5 4l4 4-4 4" />
-                </svg>
+                <span className="rs-more-dot" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 11 11 5M6 5h5v5" />
+                    </svg>
+                </span>
             </Link>
         )}
         <AskButton onClick={onAsk} />

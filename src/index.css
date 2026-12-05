@@ -6616,7 +6616,7 @@ body:has(.rs-page) .site-footer {
 }
 
 /* ── oklar ── */
-.blog-detail-page :is(.bdetail-arch-arrow, .bdetail-flow-arrow, .bdetail-treemap-arrow) {
+.blog-detail-page :is(.bdetail-arch-arrow, .bdetail-flow-arrow) {
   padding: 8px 0;
   font-size: 15px;
   line-height: 1;
@@ -7225,11 +7225,6 @@ body:has(.rs-page) .site-footer {
   white-space: nowrap;
 }
 
-.hc2-attach.is-error {
-  padding-left: calc(12 * var(--u));
-  color: #c2353a;
-}
-
 .hc2-attach-x {
   display: grid;
   flex: none;
@@ -7253,10 +7248,6 @@ body:has(.rs-page) .site-footer {
   border-color: rgba(255, 255, 255, 0.1);
   background: rgba(32, 32, 36, 0.9);
   color: #d4d4d8;
-}
-
-:root:not([data-theme="light"]) .hc2-attach.is-error {
-  color: #ff8a8e;
 }
 
 :root:not([data-theme="light"]) .hc2-attach-x {
@@ -7726,7 +7717,6 @@ body:has(.rs-page) .site-footer {
   color: var(--sub-color);
 }
 
-
 .work-sub,
 .work-head p,
 .roadmap-head p {
@@ -7764,13 +7754,6 @@ body:has(.rs-page) .site-footer {
 
 /* ── kartlar: üç sütun ── */
 
-
-
-
-
-
-
-
 /* ── blog: konu sekmeleri ve yazı satırları (claude.dev gibi) ── */
 
 /* ── tablet ve telefon ── */
@@ -7786,7 +7769,6 @@ body:has(.rs-page) .site-footer {
    12px köşe; üstte arka plansız 40px logo, yanında kalın başlık ve küçük
    alt başlık; altında alıntı. Üç sütun.
    ══════════════════════════════════════════════════════════════════ */
-
 
 /* ══════════════════════════════════════════════════════════════════
    PROJELER ve YARIŞMALAR: anthropic.com/research düzeni
@@ -7816,20 +7798,6 @@ body:has(.rs-page) .site-footer {
   }
 }
 
-.rs-rail,
-.rs-list {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding-inline: var(--page-edge);
-}
-
-/* navbar ile başlık arası ve başlık ile filtreler arası aynı boşluk */
-.rs-rail {
-  --rs-head-gap: clamp(40px, 5.5vw, 76px);
-  padding-top: var(--rs-head-gap);
-  padding-bottom: 0;
-}
-
 .rs-headline {
   max-width: 21em;
   margin-bottom: var(--rs-head-gap);
@@ -7841,146 +7809,6 @@ body:has(.rs-page) .site-footer {
 }
 
 /* alanlar: yana kaymaz, sığdığı kadar sütuna dizilir; üstte ince çizgi */
-/* filtre kartları tek sırada: kaç kart varsa o kadar eşit sütun (--cols,
-   sayfa verir). İlk kartın sol kenarı ve son kartın sağ kenarı alttaki
-   listenin kenarlarıyla aynı çizgide; aradaki boşluk listedeki dikey
-   çizginin iki yanındaki boşlukla aynı. 1280px altında iki (listenin iki
-   sütunuyla aynı), telefonda tek sütun. */
-.rs-track {
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  gap: 40px calc(2 * var(--cell-gap));
-}
-
-@media (max-width: 1279px) {
-  .rs-track {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .rs-track {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.rs-track::-webkit-scrollbar {
-  display: none;
-}
-
-.rs-area {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  scroll-snap-align: start;
-  transition: border-color 0.2s ease;
-}
-
-/* üstte çizgi yok; bir alan seçilince diğerleri soluklaşır */
-.rs-area {
-  transition: opacity 0.2s ease;
-}
-
-.rs-track:has(.is-on) .rs-area:not(.is-on) {
-  opacity: 0.4;
-}
-
-.rs-track:has(.is-on) .rs-area:not(.is-on):hover {
-  opacity: 0.75;
-}
-
-/* başlıktaki köşeli tırnaklar: harf boyunun yarısı kadar, üst hizada */
-.rs-quote {
-  display: inline-block;
-  width: 0.62em;
-  height: 0.45em;
-  margin-right: 0.12em;
-  vertical-align: 0.42em;
-}
-
-.rs-quote:not(.is-open) {
-  margin-right: 0;
-  margin-left: 0.1em;
-}
-
-.rs-quote.is-open {
-  transform: rotate(180deg);
-}
-
-.rs-area:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-/* ikon solda, yanında ad ve sayı; ad tek satır */
-.rs-area-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.rs-area-icon {
-  display: flex;
-  flex: none;
-  color: var(--text);
-}
-
-/* ikon satır içi durursa altında harf kuyruğu kadar boşluk kalır ve
-   ortalanınca yukarı kayar; blok olunca ad ve sayı bloğunun tam ortasında */
-.rs-area-icon > svg {
-  display: block;
-}
-
-/* Projeler, Yarışmalarım ve Blog'un yazı ölçeği (better-typography):
-   sayfa başlığı 28-42px/600, satır başlığı 22px/600, kart adı 18px/600,
-   açıklama 18px/400, küçük açıklama 15px/400, künye ve sayılar 14px/400.
-   Başlıklarda harf aralığı biraz sıkı, metinde 0. */
-.rs-area-name {
-  display: block;
-  font-size: 1.125rem;
-  white-space: nowrap;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.014em;
-}
-
-.rs-area-desc {
-  display: block;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--text-dim);
-}
-
-/* kartlardaki adet ("4 proje"): küçük, soluk, rakamlar eşit genişlikte */
-.rs-caption {
-  display: block;
-  margin-top: 1px;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-/* açıklama sola yaslı, kelime araları normal; satırlar kartın sağ kenarına
-   kadar dolar (text-wrap: pretty satırları erken kırdığı için kullanılmaz) */
-.rs-area-desc {
-  text-align: start;
-}
-
-/* ── liste ── */
-.rs-list {
-  padding-top: clamp(40px, 4vw, 56px);
-  padding-bottom: clamp(64px, 8vw, 120px);
-  scroll-margin-top: 64px;
-}
 
 /* ══════════════════════════════════════════════════════════════════
    BLOG: solda giriş cümlesi, sağda çizgiyle ayrılmış yazılar
@@ -8091,87 +7919,6 @@ body:has(.rs-page) .site-footer {
     transition: none;
   }
 }
-.eb-list {
-  margin-top: clamp(32px, 5vw, 48px);
-  list-style: none;
-}
-
-.eb-list > li + li {
-  border-top: 1px solid var(--border);
-}
-
-.eb-item {
-  display: block;
-  padding-block: 24px;
-  color: inherit;
-}
-
-.eb-list > li:first-child .eb-item {
-  padding-top: 0;
-}
-
-.eb-title {
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-}
-
-.eb-item:hover .eb-title {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  text-decoration-thickness: from-font;
-}
-
-.eb-desc {
-  max-width: 68ch;
-  margin-top: 8px;
-  font-size: var(--fs-body);
-  line-height: 1.45;
-  color: var(--text-dim);
-  text-wrap: pretty;
-}
-
-/* projeler ve yarışmalar listesi blog satırlarını kullanır: solda başlık
-   ve özet satırı doldurur, sağda künye alt alta ve gri */
-.rs-rows {
-  margin-top: 0;
-}
-
-.rs-rows .eb-title {
-  font-size: 1.375rem;
-  line-height: 1.25;
-  letter-spacing: -0.018em;
-}
-
-.rs-rows .eb-desc {
-  max-width: none;
-  font-size: 1.125rem;
-  line-height: 1.55;
-}
-
-/* projeler listesi: her projenin arasında, listenin başında ve sonunda
-   ince çizgi */
-.rs-rows.is-plain {
-  border-block: 1px solid var(--border);
-}
-
-
-.rs-rows.is-plain > li:first-child .eb-item {
-  padding-top: 36px;
-}
-
-/* proje başlığı bağlantı; yalnızca başlığın üstüne gelince altı çizilir */
-.rs-rows .eb-item:hover .eb-title {
-  text-decoration: none;
-}
-
-.rs-rows .eb-title a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  text-decoration-thickness: from-font;
-}
 
 /* ── Yarışmalarım ── sonuca göre gruplar; satırın üstünde logo, derece
    ve yarışmanın adı; altta "makapakaya sor" ve "Neden ve nasıl" */
@@ -8243,65 +7990,6 @@ body:has(.rs-page) .site-footer {
   outline-offset: 2px;
 }
 
-.rs-rows.is-plain .eb-item {
-  padding-block: 36px;
-}
-
-/* filtre kartlarıyla liste arası daha açık */
-.rs-list:has(.rs-rows.is-plain) {
-  padding-top: clamp(88px, 9vw, 136px);
-}
-
-.eb-item.is-static .eb-title {
-  text-decoration: none;
-}
-
-/* projeler ve yarışmalar: bir satırda iki iş; aralarında ince çizgiler
-   (listenin başında ve sonunda, satırlar arasında yatay, iki sütun arasında
-   dikey). Sağda ve solda dış çizgi yok; yazılar sayfa kenarıyla hizalı.
-   "makapakaya sor" sağ alta oturur, yan yana iki işin butonları hizalı. */
-.rs-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-block: 1px solid var(--border);
-}
-
-.rs-cards > li {
-  display: flex;
-}
-
-.eb-list.rs-cards > li + li {
-  border-top: 0;
-}
-
-.eb-list.rs-cards > li:nth-child(n + 3) {
-  border-top: 1px solid var(--border);
-}
-
-.rs-cards > li:nth-child(odd) {
-  border-right: 1px solid var(--border);
-}
-
-.eb-list.rs-cards > li .eb-item {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  padding-block: 40px;
-}
-
-.eb-list.rs-cards > li:nth-child(odd) .eb-item {
-  padding-right: var(--cell-gap);
-}
-
-.eb-list.rs-cards > li:nth-child(even) .eb-item {
-  padding-left: var(--cell-gap);
-}
-
-.rs-cards .eb-desc {
-  margin-bottom: 28px;
-}
-
 /* butonlar işin sağ altında yan yana; yan yana iki işte hizalı */
 /* iki buton aynı boyda: eşit sütunlu ızgara, genişlik uzun olanınki */
 .rs-actions {
@@ -8348,36 +8036,6 @@ body:has(.rs-page) .site-footer {
 
 :root[data-theme="light"] .rs-ask.rs-more {
   border-color: rgba(0, 0, 0, 0.08);
-}
-
-/* kartlar footer'a kadar iner: altta boşluk yok, en alttaki çizgi
-   footer'ın üst çizgisi */
-.rs-list:has(.rs-cards) {
-  padding-top: clamp(56px, 6vw, 88px);
-  padding-bottom: 0;
-}
-
-.eb-list.rs-cards {
-  border-bottom: 0;
-}
-
-@media (max-width: 760px) {
-  .rs-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .eb-list.rs-cards > li:nth-child(n + 2) {
-    border-top: 1px solid var(--border);
-  }
-
-  .rs-cards > li:nth-child(odd) {
-    border-right: 0;
-  }
-
-  .eb-list.rs-cards > li .eb-item {
-    padding-inline: 0;
-    padding-block: 32px;
-  }
 }
 
 /* "makapakaya sor": sitenin ana butonu gibi temanın ters rengi (açık
@@ -9026,11 +8684,6 @@ body:has(.rs-page) .site-footer {
   overflow: hidden;
 }
 
-.mg-board.is-loading .mg-rows,
-.mg-board.is-loading .mg-store {
-  opacity: 0.45;
-}
-
 .mg-rows {
   display: grid;
   gap: 14px;
@@ -9432,7 +9085,6 @@ body:has(.rs-page) .site-footer {
   }
 }
 
-
 /* ══════════════════════════════════════════════════════════════════
    Blog yazıları: liste, alıntı, akış ve buton standardı
    ══════════════════════════════════════════════════════════════════ */
@@ -9532,7 +9184,6 @@ body:has(.rs-page) .site-footer {
   }
 }
 
-
 /* ana sayfa: proje yazısının altında iki buton, sağda; Projeler'deki gibi */
 .ps-copy .rs-actions {
   width: fit-content;
@@ -9582,7 +9233,6 @@ body:has(.rs-page) .site-footer {
   display: none;
 }
 
-
 /* koyu temada büyük başlıklar saf beyaz değil, %92: açık yazı koyu zeminde
    olduğundan kalın görünür */
 :root:not([data-theme="light"]) :is(
@@ -9595,7 +9245,7 @@ body:has(.rs-page) .site-footer {
 
 /* üst öğeden harf aralığı miras alan yazılar: her biri kendi boyutunun
    değerini alır (Inter'in formülü) */
-:is(.eb-desc, .bl-desc) {
+.bl-desc {
   letter-spacing: -0.014em;
 }
 
@@ -9603,11 +9253,7 @@ body:has(.rs-page) .site-footer {
   letter-spacing: -0.017em;
 }
 
-.rs-caption {
-  letter-spacing: -0.006em;
-}
-
-:is(.rs-area-desc, .mg-start) {
+.mg-start {
   letter-spacing: -0.009em;
 }
 
@@ -9644,15 +9290,6 @@ body:has(.rs-page) .site-footer {
 @media (max-width: 800px) {
   .blog-detail-page .bdetail-scale-row {
     grid-template-columns: minmax(0, 1fr) 48px;
-  }
-}
-
-/* ── telefon ── */
-@media (max-width: 760px) {
-  /* ikinci sütundaki kartlar da kenardan başlar (masaüstündeki sol iç
-     boşluk telefonda kalkar) */
-  .eb-list.rs-cards > li:nth-child(n) .eb-item {
-    padding-inline: 0;
   }
 }
 
@@ -9756,7 +9393,6 @@ body:has(.rs-page) .site-footer {
   }
 }
 
-
 /* projeler arası ayırıcı (son hâli): keskin çizgi yok. Yumuşak S eğrisiyle
    açılıp kapanan bir ışık şeridi; düz (lineer) geçişin uçlarında göze çarpan
    kenarlar (Mach bantları) oluşmasın diye her iki yönde de eğrili duraklar */
@@ -9844,21 +9480,37 @@ body:has(.rs-page) .site-footer {
   translate: 0 -13px;
 }
 
-/* "Daha fazla bilgi al": yazının yanında küçük ok; üzerine gelince 2px sağa */
-.rs-more-arrow {
+/* "Daha fazla bilgi al": ok, İletişime Geç formundaki gibi sağ uçta siyah
+   yuvarlak zeminde; makapakanın yüzüyle aynı boy ve yer. Üzerine gelince
+   ok sağ üste 1px kayar */
+.rs-ask.rs-more:has(.rs-more-dot) {
+  padding: 0 6px 0 16px;
+}
+
+.rs-more-dot {
+  display: grid;
   flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #141413;
+  color: #ffffff;
+}
+
+.rs-more-dot > svg {
   width: 14px;
   height: 14px;
-  margin-left: 6px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rs-more-arrow {
-    transition: translate 150ms ease-out;
+  .rs-more-dot {
+    transition: transform 150ms ease-out;
   }
 
-  .rs-ask.rs-more:hover .rs-more-arrow {
-    translate: 2px 0;
+  .rs-ask.rs-more:hover .rs-more-dot {
+    transform: translate(1px, -1px);
   }
 }
 
@@ -10106,7 +9758,6 @@ body:has(.rs-page) .site-footer {
   }
 }
 
-
 /* koyu temada ayırıcı: beyazdan yapılan şerit koyu zeminde parlak bir
    kalas gibi duruyordu (göz karanlıkta küçük parlaklık farkına çok duyarlı,
    açık renkli şerit bir nesne gibi okunuyor). Açık temadaki gibi gerçek bir
@@ -10146,9 +9797,6 @@ body:has(.rs-page) .site-footer {
     rgba(0, 0, 0, 0.000) 100%
     );
 }
-
-
-
 
 /* ══════════════════════════════════════════════════════════════════
    Telefon düzeltmeleri ve siyah temada daha silik ayırıcı
@@ -10249,18 +9897,6 @@ body:has(.rs-page) .site-footer {
   }
 }
 
-/* Projeler ve Yarışmalarım: telefonda kartları ayıran çizgiler ekranın bir
-   kenarından öbürüne; yazılar yine sayfa kenarından başlar */
-@media (max-width: 760px) {
-  .rs-list .eb-list.rs-cards {
-    margin-inline: calc(-1 * var(--page-edge));
-  }
-
-  .eb-list.rs-cards > li:nth-child(n) .eb-item {
-    padding-inline: var(--page-edge);
-  }
-}
-
 /* ══════════════════════════════════════════════════════════════════
    Navbar, proje sayfaları, blog ve telefon yazı boyları
    ══════════════════════════════════════════════════════════════════ */
@@ -10329,36 +9965,6 @@ body:has(.rs-page) .site-footer {
   :root .ps-rows .ps-row:first-child::before {
     top: 0;
     bottom: auto;
-  }
-}
-
-/* telefonda Projeler ve Yarışmalarım: yazılar ekrana oranla büyük
-   duruyordu; site ölçeğinin bir alt basamağı (Inter aralıkları korunur) */
-@media (max-width: 760px) {
-  .rs-area-name {
-    font-size: 1rem;
-    letter-spacing: -0.011em;
-  }
-
-  .rs-area-head .rs-caption {
-    font-size: 0.8125rem;
-    letter-spacing: -0.003em;
-  }
-
-  .rs-area-desc {
-    font-size: 0.875rem;
-    letter-spacing: -0.006em;
-  }
-
-  .rs-rows .eb-title {
-    font-size: 1.25rem;
-    letter-spacing: -0.017em;
-  }
-
-  .rs-cards .eb-desc {
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    letter-spacing: -0.009em;
   }
 }
 
@@ -11034,11 +10640,41 @@ body:has(.rs-page) .site-footer {
   }
 }
 
-/* ── telefon: satırlar arası biraz daha açık (26px); başlık 20px, yazı
-   16px; butonlar alt alta, tam genişlik ── */
+/* ── telefon: sayfa kenarı 24px, çizgiler ekranın bir ucundan öbür ucuna;
+   satırlar arası 34px; başlık 20px, yazı 15px; butonlar alt alta, tam
+   genişlik ── */
 @media (max-width: 640px) {
+  .wk-page {
+    --wk-edge: 24px;
+    padding-inline: var(--wk-edge);
+  }
+
+  .wk-side {
+    gap: 40px;
+  }
+
+  .wk-list {
+    padding-top: 40px;
+  }
+
+  .wk-list > ul {
+    margin-inline: calc(var(--wk-edge) * -1);
+  }
+
   .wk-row {
-    padding: 26px 0;
+    padding: 34px var(--wk-edge);
+  }
+
+  .wk-row .cp-eyebrow {
+    margin-top: 12px;
+  }
+
+  .wk-row-body {
+    padding-top: 18px;
+  }
+
+  .wk-desc-box {
+    margin-bottom: 26px;
   }
 
   .wk-title,
@@ -11050,7 +10686,7 @@ body:has(.rs-page) .site-footer {
 
   .wk-desc,
   .wk-row.is-solo .wk-desc {
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
 
   .wk-details {
