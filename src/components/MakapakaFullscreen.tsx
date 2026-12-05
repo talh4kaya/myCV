@@ -8,6 +8,10 @@ const MakapakaFullscreen = () => {
     const { messages, isFullscreenOpen, closeFullscreen } = useChatbot();
     const [isClosing, setIsClosing] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+    // pencerenin içi ilk açılışa kadar hiç kurulmaz: sayfa açılışında ikinci
+    // bir sohbet penceresi çizilmesin. Bir kez açıldıktan sonra yerinde kalır.
+    const [mounted, setMounted] = useState(false);
+    if (isFullscreenOpen && !mounted) setMounted(true);
 
     const handleClose = useCallback(() => {
         setIsClosing(true);
@@ -41,16 +45,18 @@ const MakapakaFullscreen = () => {
 
     return (
         <div className={className} onMouseDown={(e) => { if (e.target === e.currentTarget) handleClose(); }}>
-            <div className="mk-full">
-                <div className="hc2 hc2-full" role="dialog" aria-label="makapaka sohbeti">
-                    <MakapakaWindow
-                        full
-                        shown={messages}
-                        onClose={handleClose}
-                        inputRef={inputRef}
-                    />
+            {mounted && (
+                <div className="mk-full">
+                    <div className="hc2 hc2-full" role="dialog" aria-label="makapaka sohbeti">
+                        <MakapakaWindow
+                            full
+                            shown={messages}
+                            onClose={handleClose}
+                            inputRef={inputRef}
+                        />
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 };

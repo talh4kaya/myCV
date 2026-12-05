@@ -356,18 +356,8 @@ const Home = () => {
                         </div>
                         <div>
                             <p className="roadmap-detail-text">{ROADMAP[stepIndex].text}</p>
-                            {ROADMAP[stepIndex].next ? (
-                                <a
-                                    href="#contact"
-                                    className="roadmap-detail-link"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                                    }}
-                                >
-                                    İletişime geç →
-                                </a>
-                            ) : (
+                            {/* sıradaki durakta yalnızca kısa yazı var, madde listesi yok */}
+                            {!ROADMAP[stepIndex].next && (
                                 <ul className="roadmap-detail-items">
                                     {ROADMAP[stepIndex].items.map((it) => <li key={it}>{it}</li>)}
                                 </ul>

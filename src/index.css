@@ -746,13 +746,18 @@ section[id] {
   background: var(--overlay-scrim);
   backdrop-filter: blur(14px);
   opacity: 0;
+  /* kapalıyken gerçekten gizli: yoksa tam ekran bulanıklık görünmezken de
+     her karede baştan hesaplanır, sayfa açılışta ve kaydırırken takılır */
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
 }
 
 .chat-fullscreen.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition-delay: 0s;
 }
 
 .chat-fullscreen.closing {
@@ -3135,17 +3140,6 @@ section[id] {
 
 :root[data-theme="light"] .roadmap-detail-items li {
   background: rgba(0, 0, 0, 0.06);
-}
-
-.roadmap-detail-link {
-  /* sağ sütunun en sağında */
-  display: table;
-  margin-top: 18px;
-  margin-left: auto;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.006em;
-  color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -10414,5 +10408,105 @@ body:has(.rs-page) .site-footer {
   .comp-grid-eyebrow {
     font-size: 16px;
     letter-spacing: -0.011em;
+  }
+}
+
+/* ── makapaka mesaj kutusu: liquid glass ──
+   mesajlar kutunun altından da akar, böylece cam arkasındaki yazıyı
+   büker; son mesaj yine kutunun üstünde durur. Bükülme useLiquidGlass'tan
+   (yalnızca Chromium), diğer tarayıcılarda eski bulanık cam kalır. */
+.hc2-main {
+  padding-bottom: 0;
+}
+
+.hc2-messages {
+  padding-bottom: calc(108 * var(--u));
+}
+
+.hc2-composer.is-glass {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+:root:not([data-theme="light"]) .hc2-composer.is-glass {
+  background: rgba(30, 30, 33, 0.4);
+}
+
+/* kenarda imlece bakan ince parlak çizgi, karşı kenarda daha soluk bir eşi */
+.hc2-composer.is-glass::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle calc(220 * var(--u)) at var(--lg-x, 12%) var(--lg-y, -60%), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle calc(160 * var(--u)) at calc(100% - var(--lg-x, 12%)) calc(100% - var(--lg-y, -60%)), rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .hc2-composer.is-glass::after {
+  opacity: 0.9;
+}
+
+/* ── bölüm ölçeği (geniş ekran, en az 700px yükseklik) ──
+   Her bölüm bir sayfa: menünün altında kalan alan. Hepsi aynı ölçekle
+   dizilir, içerik her sayfada aynı yükseklikten başlar.
+
+   ölçek (ana sayfa 1.08 büyütüldüğü için ölçüler ona bölünür):
+   --page-h    bir sayfanın yüksekliği
+   --page-pt   içeriğin sayfanın tepesinden uzaklığı; projelerin bloğu
+               sayfaya ortalanacak kadar, en fazla 72px, en az 16px
+   --ps-dh     şema alanı 240px (en uzun şema 235px); şema tepeye yaslı,
+               aşama adları her projede aynı çizgide
+   --ps-gap    şema ile yazı arası 80px
+   --ps-ch     yazı alanı 312px (başlık, metin, butonlar)
+
+   700px'den kısa ekranda içerik sığmaz: orada her şey normal kayar. */
+@media (min-width: 1101px) and (min-height: 700px) {
+  .home-main {
+    --page-h: calc((100svh - 64px) / 1.08);
+    --ps-dh: 240px;
+    --ps-gap: 80px;
+    --ps-ch: 312px;
+    --page-pt: clamp(16px, calc((var(--page-h) - var(--ps-dh) - var(--ps-gap) - var(--ps-ch)) / 2), 72px);
+  }
+
+  .ps-stage .ps-row,
+  .ps-stage .ps-row.is-flip {
+    box-sizing: border-box;
+    min-height: var(--page-h);
+    padding: var(--page-pt) 0 0;
+    grid-template-rows: var(--ps-dh) minmax(var(--ps-ch), auto);
+    row-gap: var(--ps-gap);
+    align-content: start;
+  }
+
+  .ps-stage .ps-row .ps-diagram,
+  .ps-stage .ps-row .ps-copy {
+    align-self: start;
+  }
+
+  /* satırlar arasındaki ince çizgiler yok */
+  :root .ps-stage .ps-row:nth-child(n)::before,
+  :root .ps-stage .ps-row:nth-child(n)::after {
+    content: none;
+  }
+
+  /* tüm projelerim ve deneyimler: projelerle aynı üst boşluk */
+  .home-main .specialties,
+  .home-main .roadmap {
+    box-sizing: border-box;
+    display: grid;
+    align-content: start;
+    min-height: var(--page-h);
+    padding-top: var(--page-pt);
+    padding-bottom: 0;
+  }
+
+  .home-main .roadmap {
+    margin-top: 0;
   }
 }

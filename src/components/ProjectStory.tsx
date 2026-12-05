@@ -54,8 +54,10 @@ export const Diagram = ({ title, a }: { title: string; a: Arch }) => (
 
 // Projeler alt alta; her proje bir satır, yazı sırayla solda, sağda, solda.
 // Yazının arkasında büyük numara, öbür yanda yukarıdan aşağı akan şema.
+// ps-stage: ana sayfadaki satırlar; geniş ekranda her biri bir sayfa boyu ve
+// aynı hiza ölçeğiyle dizilir (index.css, "bölüm ölçeği").
 const ProjectStory = ({ onAsk }: { onAsk: (title: string) => void }) => (
-    <div className="ps-rows">
+    <div className="ps-rows ps-stage">
         {PROJECTS.map((p, i) => (
             <article className={`ps-row${i % 2 === 1 ? ' is-flip' : ''}`} key={p.title}>
                 <div className="ps-copy">

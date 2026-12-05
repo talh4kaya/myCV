@@ -4,6 +4,7 @@ import { useChatbot, type ChatAttachment } from './useChatbot';
 import ThinkingSteps from './ThinkingSteps';
 import PredictiveInput from './PredictiveInput';
 import { useDictation } from './useDictation';
+import { useLiquidGlass } from './useLiquidGlass';
 import { MAX_MESSAGE_LENGTH } from '../services/chatGuard';
 import { ACCEPT, ATTACH_ERROR_TEXT, MAX_FILES, MAX_TOTAL_BYTES, attachmentBytes, readAttachment } from '../services/attachment';
 import type { ChatMessage } from './useChatbot';
@@ -105,6 +106,9 @@ export const MakapakaWindow = ({ shown, full, onTitle, onClose, inputRef }: Wind
     const [files, setFiles] = useState<ChatAttachment[]>([]);
     const [fileError, setFileError] = useState('');
     const fileRef = useRef<HTMLInputElement>(null);
+    // mesaj kutusu: arkasından geçen yazıyı büken liquid glass
+    const composerRef = useRef<HTMLFormElement>(null);
+    useLiquidGlass(composerRef);
 
     const pickFiles = async (list: FileList | null) => {
         if (!list?.length) return;
@@ -194,7 +198,7 @@ export const MakapakaWindow = ({ shown, full, onTitle, onClose, inputRef }: Wind
                     )}
                 </div>
 
-                <form className={`hc2-composer${dictation.listening ? ' is-listening' : ''}`} onSubmit={submit}>
+                <form ref={composerRef} className={`hc2-composer${dictation.listening ? ' is-listening' : ''}`} onSubmit={submit}>
                     {/* kutunun hemen üstünde: eklenen dosyalar ve varsa kısa bir not */}
                     {(files.length > 0 || note) && (
                         <div className="hc2-above">
