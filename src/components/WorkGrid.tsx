@@ -199,7 +199,22 @@ const useWorkList = (open: number, off: boolean) => {
         openRef.current = open;
         place();
     }, [open]);
-    return ref;
+
+    // listenin tepesinden y kadar aşağıdaki iş, yüksekliklerin oturmuş
+    // hâline göre (geçiş sürerken satırların o anki yerine değil). Açık işin
+    // butonları açık işin içinde sayılır; başka bir işe geçilince imleç yeni
+    // açılan işin içinde kalır, zincirleme açılma olmaz
+    const rowAt = (y: number) => {
+        const g = geo.current;
+        if (!g) return -1;
+        let top = 0;
+        for (let i = 0; i < g.closed.length; i++) {
+            top += i === openRef.current ? g.open[i] : g.closed[i];
+            if (y < top) return i;
+        }
+        return g.closed.length - 1;
+    };
+    return { ref, rowAt };
 };
 
 // bir iş, bir satır: üstte künye ve başlık (hep görünür), altta açıklama,
@@ -234,18 +249,14 @@ const WorkRow = ({ item, solo, open, onOpen }: RowProps) => (
     </li>
 );
 
-// seçili kategorinin işleri. Hangi işin açılacağını farenin listedeki
-// yüksekliği belirler: liste eşit dilimlere bölünür, fare hangi dilimdeyse o
-// iş açılır. Satırlar açılıp kapanırken kaysa da dilimler yerinde durur;
-// imleç kayan satırla başka bir işe düşüp zincirleme açılma olmaz. Açık iş
-// kendi diliminin tamamını hep kaplar (kapalı iş dilimden kısa olduğu sürece).
-// Sayfa açılınca işler sırayla, yukarıdan aşağı AUTO_MS arayla kendiliğinden
+// seçili kategorinin işleri. Fare hangi işin üstündeyse o iş açılır (yerler
+// useWorkList'in rowAt'ından, geçişten etkilenmez). Sayfa açılınca işler sırayla, yukarıdan aşağı AUTO_MS arayla kendiliğinden
 // açılır; fare listeye gelince ya da klavyeyle bir işe geçilince bu döngü biter
 const AUTO_MS = 3000;
 const WorkList = ({ items, label, off }: { items: WorkItem[]; label: string; off: boolean }) => {
     const [open, setOpen] = useState(0);
     const [auto, setAuto] = useState(true);
-    const ref = useWorkList(open, off);
+    const { ref, rowAt } = useWorkList(open, off);
     const n = items.length;
     useEffect(() => {
         if (off || !auto || n < 2) return;
@@ -255,9 +266,9 @@ const WorkList = ({ items, label, off }: { items: WorkItem[]; label: string; off
     const onMove = (e: PointerEvent<HTMLUListElement>) => {
         if (off || e.pointerType === 'touch' || items.length < 2) return;
         if (auto) setAuto(false);
-        const r = e.currentTarget.getBoundingClientRect();
-        const i = Math.min(items.length - 1, Math.max(0, Math.floor((e.clientY - r.top) / (r.height / items.length))));
-        if (i !== open) setOpen(i);
+        const ul = e.currentTarget;
+        const i = rowAt(e.clientY - ul.getBoundingClientRect().top - ul.clientTop);
+        if (i >= 0 && i !== open) setOpen(i);
     };
     return (
         <section className="wk-list" aria-label={label}>
