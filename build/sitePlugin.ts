@@ -12,6 +12,7 @@ import {
 } from '../src/seo/meta';
 import { portfolioData } from '../src/data/portfolio';
 import { securityHeaders } from './securityHeaders';
+import { buildAgentDocs, buildLlmsFullTxt, buildLlmsTxt, mdPathFor, mdToHtml } from './agentDocs';
 
 // Build bittikten sonra çalışır ve SPA'yı arama motorları / sosyal medya
 // önizlemeleri için hazırlar:
@@ -22,8 +23,11 @@ import { securityHeaders } from './securityHeaders';
 //  - 404.html (gerçek 404 durum kodu + noindex; "soft 404" olmasın)
 //  - sitemap.xml, robots.txt
 //  - _redirects ve _headers (Netlify)
+//  - yapay zeka ajanları için düz metin: llms.txt, llms-full.txt, her sayfanın
+//    .md'si ve HTML'in içinde gizli bir kopya (ayrıntılar build/agentDocs.ts)
 
 const SEO_BLOCK = /<!-- seo:start -->[\s\S]*?<!-- seo:end -->/;
+const ROOT_DIV = '<div id="root"></div>';
 
 const escapeHtml = (value: string) =>
     value
@@ -78,7 +82,16 @@ const buildSitemap = (pages: PageMeta[]) => {
 };
 
 const buildRobots = () =>
-    ['User-agent: *', 'Allow: /', 'Disallow: /.netlify/', '', `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n');
+    [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /.netlify/',
+        '',
+        `Sitemap: ${SITE_URL}/sitemap.xml`,
+        '',
+        `# Yapay zeka ajanları için sitenin düz metin hali: ${SITE_URL}/llms.txt`,
+        '',
+    ].join('\n');
 
 const buildRedirects = (pages: PageMeta[]) => {
     const rewrites = pages
@@ -101,7 +114,13 @@ const buildRedirects = (pages: PageMeta[]) => {
     ].join('\n');
 };
 
-const buildHeaders = () => {
+// Ajan dosyaları doğru türle gelsin ve arama sonuçlarında sayfaların yerine çıkmasın
+const agentFileHeaders = (mdPaths: string[]) => [
+    ...['/llms.txt', '/llms-full.txt'].map((p) => `${p}\n  Content-Type: text/plain; charset=utf-8\n  X-Robots-Tag: noindex`),
+    ...mdPaths.map((p) => `${p}\n  Content-Type: text/markdown; charset=utf-8\n  X-Robots-Tag: noindex`),
+].join('\n');
+
+const buildHeaders = (mdPaths: string[]) => {
     const global = Object.entries(securityHeaders)
         .map(([key, value]) => `  ${key}: ${value}`)
         .join('\n');
@@ -113,6 +132,8 @@ const buildHeaders = () => {
         '# Vite dosya adlarına hash eklediği için uzun süre cache güvenli',
         '/assets/*',
         '  Cache-Control: public, max-age=31536000, immutable',
+        '',
+        agentFileHeaders(mdPaths),
         '',
     ].join('\n');
 };
@@ -132,18 +153,32 @@ export const sitePlugin = (): Plugin => {
                 throw new Error('index.html içinde <!-- seo:start --> ... <!-- seo:end --> bloğu bulunamadı');
             }
 
+            if (!template.includes(ROOT_DIV)) throw new Error(`index.html içinde ${ROOT_DIV} bulunamadı`);
+
             const pages = getAllPages();
+            const docs = buildAgentDocs();
             for (const page of pages) {
-                const html = template.replace(SEO_BLOCK, renderHead(page));
+                const doc = docs.find((d) => d.path === page.path);
+                const mdPath = mdPathFor(page.path);
+                const alternate = doc ? `\n  <link rel="alternate" type="text/markdown" href="${mdPath}" />` : '';
+                // ajanlar için gizli kopya: CSS ile görünmez (.agent-copy),
+                // React açılınca #root'un içeriği zaten sayfanın kendisiyle değişir
+                const copy = doc
+                    ? `<div id="root"><div class="agent-copy" data-nosnippet>\n<p>Bu sayfanın yapay zeka ajanları için düz metin hali: <a href="${mdPath}">${mdPath}</a>. Bütün site tek dosyada: <a href="/llms-full.txt">/llms-full.txt</a></p>\n${mdToHtml(doc.md)}\n</div></div>`
+                    : ROOT_DIV;
+                const html = template.replace(SEO_BLOCK, renderHead(page) + alternate).replace(ROOT_DIV, copy);
                 const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;
                 writeFile(outDir, file, html);
+                if (doc) writeFile(outDir, mdPath.slice(1), doc.md);
             }
+            writeFile(outDir, 'llms.txt', buildLlmsTxt(docs));
+            writeFile(outDir, 'llms-full.txt', buildLlmsFullTxt(docs));
 
             writeFile(outDir, '404.html', template.replace(SEO_BLOCK, renderHead(NOT_FOUND)));
             writeFile(outDir, 'sitemap.xml', buildSitemap(pages));
             writeFile(outDir, 'robots.txt', buildRobots());
             writeFile(outDir, '_redirects', buildRedirects(pages));
-            writeFile(outDir, '_headers', buildHeaders());
+            writeFile(outDir, '_headers', buildHeaders(docs.map((d) => mdPathFor(d.path))));
         },
     };
 };

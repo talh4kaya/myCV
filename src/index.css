@@ -31,6 +31,12 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Yapay zeka ajanları için HTML'e yazılan düz metin kopyası (build/agentDocs.ts).
+   Ziyaretçi görmez: React açılana kadar gizli, açılınca yerine sayfa çiziliyor. */
+.agent-copy {
+  display: none;
+}
+
 :root {
   /* ── v4 design tokens — KOYU TEMA (varsayılan) ── */
   --bg: #09090b;
@@ -10603,13 +10609,19 @@ body:has(.rs-page) .site-footer {
 
   /* liste aşağı akar: bütün işler açık, yazıları kadar; başlık üstte,
      künye altında, açıklama kesilmeden tam; butonlar altta sağda */
+  /* altta boşluk yok: son iş footer'a dayanır, footer'ın üst çizgisi
+     son işin alt çizgisi olur (iki çizgi üst üste binmez) */
   .wk-list {
-    padding: 34px 0 55px;
+    padding: 34px 0 0;
   }
 
   .wk-list > ul {
     display: block;
     height: auto;
+  }
+
+  .wk-row:last-child::before {
+    content: none;
   }
 
   .wk-row {
@@ -10710,5 +10722,13 @@ body:has(.rs-page) .site-footer {
   .ps-stage > .ps-row + .ps-row {
     padding-top: var(--ps-split);
     border-top: 1px solid var(--border);
+  }
+}
+
+/* telefonda çizgiler ekranın bir kenarından öbürüne: çizgi, kenar boşluğunun
+   dışına border-image ile taşar (yalnızca boyanır, sayfayı yana kaydırmaz) */
+@media (max-width: 800px) {
+  .ps-stage > .ps-row + .ps-row {
+    border-image: conic-gradient(var(--border) 0 0) 1 0 0 / 1px 0 0 / 0 100vw;
   }
 }
