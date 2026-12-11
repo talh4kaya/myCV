@@ -39,12 +39,21 @@
 
 :root {
   /* ── v4 design tokens — KOYU TEMA (varsayılan) ── */
-  --bg: #09090b;
+  --bg: #000000;
   --bg-card: #141416;
   --text: #f7f7f8;
   --text-dim: #96969b;
   --text-faint: #6b6b70;
   --border: rgba(255, 255, 255, 0.08);
+
+  /* ayırım çizgileri: kart çerçevelerinden daha soluk, ince ve hafif bulanık.
+     Bulanıklık, çizginin iki yanına düşen çok soluk bir hale ile verilir. */
+  --divider: rgba(255, 255, 255, 0.045);
+  --divider-halo: rgba(255, 255, 255, 0.03);
+  --divider-w: 1px;
+  --divider-blur: 2.5px;
+  --divider-glow-top: 0 calc(var(--divider-blur) * -1) var(--divider-blur) calc(var(--divider-blur) * -1) var(--divider-halo), inset 0 var(--divider-blur) var(--divider-blur) calc(var(--divider-blur) * -1) var(--divider-halo);
+  --divider-glow-bottom: 0 var(--divider-blur) var(--divider-blur) calc(var(--divider-blur) * -1) var(--divider-halo), inset 0 calc(var(--divider-blur) * -1) var(--divider-blur) calc(var(--divider-blur) * -1) var(--divider-halo);
   --btn-primary-bg: #e4e4e7;
   --btn-primary-text: #09090b;
   --btn-secondary-bg: #131316;
@@ -52,7 +61,7 @@
   --btn-secondary-hover: #1c1c20;
 
   /* yüzeyler */
-  --header-bg: rgba(9, 9, 11, 0.55);
+  --header-bg: rgba(0, 0, 0, 0.55);
   --menu-bg: #131316;
   --panel: #42424333;
   --panel-2: #131316;
@@ -79,7 +88,7 @@
   --membar-old: #2b2b31;
   --membar-faded: #1a1a1e;
 
-  --overlay-scrim: rgba(9, 9, 11, 0.82);
+  --overlay-scrim: rgba(0, 0, 0, 0.82);
 
   /* sohbet — tema değişse de HER ZAMAN koyu kalır */
   --chat-text: #ffffff;
@@ -98,7 +107,7 @@
   --gutter: 20px;
 
   /* blog sayfalarının kullandığı eski tokenlar (korunuyor) */
-  --surface: #0a0a0a;
+  --surface: #000000;
   --surface2: #121212;
   --red: #e53935;
   --white: #f2f2f2;
@@ -139,6 +148,13 @@
 /* ══════════════════════════════════════════════════════════════════
    AÇIK TEMA
    ══════════════════════════════════════════════════════════════════ */
+/* retina ekranlarda ayırım çizgileri yarım piksel */
+@media (min-resolution: 2dppx) {
+  :root {
+    --divider-w: 0.5px;
+  }
+}
+
 :root[data-theme="light"] {
   /* açık tema: zemin tam beyaz; form alanları gibi yüzeyler hafif gri ki seçilsin */
   --bg: #ffffff;
@@ -147,6 +163,8 @@
   --text-dim: #6d6d73;
   --text-faint: #92929a;
   --border: rgba(0, 0, 0, 0.1);
+  --divider: rgba(0, 0, 0, 0.06);
+  --divider-halo: rgba(0, 0, 0, 0.03);
   --btn-primary-bg: #18181b;
   --btn-primary-text: #fafafa;
   --btn-secondary-bg: #e7e7e3;
@@ -675,7 +693,8 @@ section[id] {
 .site-footer {
   margin: 140px 0 0;
   padding: 24px max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter))) 40px;
-  border-top: 1px solid var(--border);
+  border-top: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-top);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1001,7 +1020,8 @@ section[id] {
   display: flex;
   gap: 16px;
   padding: 16px 0;
-  border-top: 1px solid var(--border);
+  border-top: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-top);
   font-size: 15px;
   font-weight: 400;
   letter-spacing: -0.009em;
@@ -1335,7 +1355,8 @@ section[id] {
   justify-content: space-between;
   gap: 16px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-bottom);
 }
 
 .bdetail-formula-row:last-child {
@@ -1385,7 +1406,7 @@ section[id] {
 .bdetail-timeline-items {
   margin-top: 16px;
   padding-left: 8px;
-  border-left: 1px solid var(--border);
+  border-left: var(--divider-w) solid var(--divider);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1515,7 +1536,8 @@ section[id] {
   letter-spacing: 0;
   text-transform: uppercase;
   color: var(--text-faint);
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-bottom);
 }
 
 .bdetail-stats-table th:first-child,
@@ -1529,7 +1551,8 @@ section[id] {
   font-weight: 400;
   letter-spacing: -0.011em;
   color: var(--text-dim);
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-bottom);
 }
 
 .bdetail-stats-table tr:last-child td {
@@ -1686,7 +1709,8 @@ section[id] {
   align-items: baseline;
   gap: 16px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-bottom);
 }
 
 .bdetail-params-row:first-child {
@@ -1740,7 +1764,7 @@ section[id] {
   width: 1px;
   height: 22px;
   margin: 0 auto;
-  background: var(--border);
+  background: var(--divider);
 }
 
 .bdetail-treemap-children {
@@ -4445,7 +4469,7 @@ section[id] {
   gap: 8px;
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px dashed var(--border);
+  border-top: var(--divider-w) dashed var(--divider);
 }
 
 .ps-band .ps-col-label {
@@ -5048,14 +5072,14 @@ body:has(.rs-page) .site-footer {
   font-size: 18px;
 }
 
-/* "Deneyimlerim" ile iletişim bölümü arası biraz daha açık */
+/* "Deneyimlerim" ile iletişim bölümü arası: diğer bölümlerle aynı aralık */
 .about {
-  margin-top: calc(var(--section-gap) + 72px);
+  margin-top: var(--section-gap);
 }
 
 @media (max-width: 800px) {
   .about {
-    margin-top: calc(var(--section-gap) + 36px);
+    margin-top: calc(var(--section-gap) + 12px);
   }
 }
 
@@ -6097,7 +6121,7 @@ body:has(.rs-page) .site-footer {
     margin: 0;
     padding: 0 0 0 28px;
     border-top: 0;
-    border-left: 1px dashed var(--border);
+    border-left: var(--divider-w) dashed var(--divider);
   }
 
   .ps-row .ps-band .ps-col-label {
@@ -6653,7 +6677,8 @@ body:has(.rs-page) .site-footer {
 ) {
   margin: 20px 0 0;
   padding-top: 16px;
-  border-top: 1px solid var(--border);
+  border-top: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-top);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.6;
@@ -6700,7 +6725,8 @@ body:has(.rs-page) .site-footer {
 .blog-detail-page .bdetail-problem-item + .bdetail-problem-item {
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1px solid var(--border);
+  border-top: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-top);
 }
 
 .blog-detail-page .bdetail-problem-label {
@@ -6761,7 +6787,8 @@ body:has(.rs-page) .site-footer {
 .blog-detail-page .bdetail-timeline-parent {
   padding: 0 0 16px;
   border: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-bottom);
   background: none;
   font-size: 16px;
   font-weight: 600;
@@ -7723,6 +7750,19 @@ body:has(.rs-page) .site-footer {
   color: var(--sub-color);
 }
 
+/* telefonda tanıtım iki satır: "Hi, I'm Talha Kaya." üstte, unvan altta.
+   Unvan çok dar ekranda sığmazsa iki dengeli satıra bölünür. */
+@media (max-width: 600px) {
+  .hero-sub-name,
+  .hero-sub-role {
+    display: block;
+  }
+
+  .hero-sub-role {
+    text-wrap: balance;
+  }
+}
+
 .work-sub,
 .work-head p,
 .roadmap-head p {
@@ -7845,7 +7885,8 @@ body:has(.rs-page) .site-footer {
 }
 
 .bl-list li + li {
-  border-top: 1px solid var(--border);
+  border-top: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-top);
 }
 
 .bl-item {
@@ -10090,8 +10131,9 @@ body:has(.rs-page) .site-footer {
     content: "";
     position: absolute;
     inset: 0 0 auto;
-    height: 1px;
-    background: var(--border);
+    height: var(--divider-w);
+    background: var(--divider);
+    box-shadow: 0 0 var(--divider-blur) var(--divider-halo);
     -webkit-mask-image: none;
     mask-image: none;
     filter: none;
@@ -10191,7 +10233,8 @@ body:has(.rs-page) .site-footer {
 
 .wk-filter ul {
   list-style: none;
-  border-top: 1px solid var(--border);
+  border-top: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-top);
 }
 
 /* kategori satırı: ikon, ad, sayı. Seçili olan tam renkte, diğerleri soluk */
@@ -10204,7 +10247,8 @@ body:has(.rs-page) .site-footer {
   min-height: clamp(55px, 7.6svh, 68px);
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-bottom);
   background: none;
   color: var(--text-dim);
   font: inherit;
@@ -10322,7 +10366,8 @@ body:has(.rs-page) .site-footer {
   height: 0;
   min-height: 0;
   list-style: none;
-  border-top: 1px solid var(--border);
+  border-top: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-top);
 }
 
 .wk-row {
@@ -10344,8 +10389,9 @@ body:has(.rs-page) .site-footer {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 1px;
-  background: var(--border);
+  height: var(--divider-w);
+  background: var(--divider);
+  box-shadow: 0 0 var(--divider-blur) var(--divider-halo);
   pointer-events: none;
 }
 
@@ -10721,7 +10767,8 @@ body:has(.rs-page) .site-footer {
 
   .ps-stage > .ps-row + .ps-row {
     padding-top: var(--ps-split);
-    border-top: 1px solid var(--border);
+    border-top: var(--divider-w) solid var(--divider);
+    box-shadow: var(--divider-glow-top);
   }
 }
 
@@ -10729,6 +10776,6 @@ body:has(.rs-page) .site-footer {
    dışına border-image ile taşar (yalnızca boyanır, sayfayı yana kaydırmaz) */
 @media (max-width: 800px) {
   .ps-stage > .ps-row + .ps-row {
-    border-image: conic-gradient(var(--border) 0 0) 1 0 0 / 1px 0 0 / 0 100vw;
+    border-image: conic-gradient(var(--divider) 0 0) 1 0 0 / var(--divider-w) 0 0 / 0 100vw;
   }
 }

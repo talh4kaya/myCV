@@ -92,8 +92,10 @@ const Home = () => {
                         </h1>
                     </div>
 
+                    {/* telefonda iki satır: isim üstte, unvan altta (unvan tek parça kalsın) */}
                     <p className="hero-sub">
-                        Hi, I'm Talha Kaya. Data Scientist &amp; Machine Learning Engineer.
+                        <span className="hero-sub-name">Hi, I'm Talha Kaya.</span>{' '}
+                        <span className="hero-sub-role">Data Scientist &amp; Machine Learning Engineer.</span>
                     </p>
 
                     {/* Notion'daki gibi: ortada yan yana iki yuvarlak buton, solda dolu ana buton */}
