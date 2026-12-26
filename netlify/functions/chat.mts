@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { SYSTEM_PROMPT } from "../lib/chatPrompt";
+import { languageNote } from "../lib/language";
 import { ThinkingParser, type ChatEvent } from "../lib/thinkingParser";
 import { sanitizeInput } from "../../src/services/chatGuard";
 
@@ -10,33 +11,84 @@ import { sanitizeInput } from "../../src/services/chatGuard";
 const API_KEY = process.env.GEMINI_API_KEY;
 const ai = API_KEY ? new GoogleGenAI({ apiKey: API_KEY }) : null;
 
-// Önce sabit model denenir (davranışı öngörülebilir); kullanımdan kalkar veya
-// hata verirse Google'ın her zaman güncel Flash modelini gösteren takma ada
-// düşülür — böylece model emekliye ayrıldığında chatbot susmaz.
-// İstenirse Netlify'da GEMINI_MODEL ortam değişkeniyle ana model değiştirilebilir.
-const MODELS = [process.env.GEMINI_MODEL || "gemini-2.5-flash", "gemini-flash-latest"];
+// Sırayla denenir. Hızlı olan önde: güçlü Flash modelleri yoğun saatte hata veriyor ya da
+// 15 saniyeyi aşıyor. Eskiden yazan gemini-2.5-flash da artık Google tarafında buna
+// yönleniyor. Dakikalık kullanım sınırı model başına: ilki dolunca (429) ikincisi çalışır.
+// Son çare, Google'ın her zaman güncel tuttuğu büyük modelin adı.
+// Netlify'da GEMINI_MODEL ortam değişkeniyle ilk model değiştirilebilir.
+const MODELS = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest"];
+// tarayıcı ilk parçayı 30 saniye bekler (services/gemini.ts); üç deneme buna sığmalı
+const FIRST_TEXT_MS = 6_000;
+// cevap bu kadar elde tutulur; hızlı model bu sürede bitirir ve yarım kaldıysa görülür
+const HOLD_MS = 2_500;
 
 type InlineFile = { mime: string; data: string };
+type Turn = { role: "user" | "model"; text: string };
 
-const startStream = async (message: string, files: InlineFile[] = []) => {
+type Answer = { ready: ChatEvent[]; rest: () => AsyncGenerator<ChatEvent[]> };
+
+/* Bir modelden cevabı alır. Model bazen hata verir, bazen de boş kalır ya da cümlenin
+   ortasında bozuk biter; o zaman hata fırlatır ve ziyaretçiye hiçbir şey gitmeden sıradaki
+   modele geçilir. Cevap HOLD_MS'den uzun sürerse eldeki gönderilir, kalanı akar. */
+const tryModel = async (model: string, message: string, files: InlineFile[], history: Turn[]): Promise<Answer> => {
   const parts = [
     ...files.map((f) => ({ inlineData: { mimeType: f.mime, data: f.data } })),
     { text: message },
+    { text: languageNote(message) },
   ];
+  const controller = new AbortController();
+  // dosya okumak uzun sürer, ona daha çok süre tanınır
+  const timer = setTimeout(() => controller.abort(), files.length ? FIRST_TEXT_MS * 2.5 : FIRST_TEXT_MS);
+  try {
+    const stream = await ai!.models.generateContentStream({
+      model,
+      contents: [...history.map((t) => ({ role: t.role, parts: [{ text: t.text }] })), { role: "user", parts }],
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
+        maxOutputTokens: 2000,
+        temperature: 0.3,   // bilgi sorusu: yaratıcılık değil doğruluk
+        abortSignal: controller.signal,
+      },
+    });
+    const parser = new ThinkingParser();
+    const chunks = stream[Symbol.asyncIterator]();
+    const ready: ChatEvent[] = [];
+    const hasText = () => ready.some((e) => e.t === "text" && e.v.trim());
+    let firstText = 0;
+    let finish: string | undefined;
+    while (!firstText || Date.now() - firstText < HOLD_MS) {
+      const { done, value } = await chunks.next();
+      if (done) {
+        ready.push(...parser.flush());
+        if (!hasText() || (finish !== "STOP" && finish !== "MAX_TOKENS")) throw new Error("broken_answer");
+        break;
+      }
+      finish = value.candidates?.[0]?.finishReason ?? finish;
+      if (value.text) ready.push(...parser.push(value.text));
+      if (!firstText && hasText()) {
+        firstText = Date.now();
+        clearTimeout(timer);
+      }
+    }
+    return {
+      ready,
+      async *rest() {
+        for (let next = await chunks.next(); !next.done; next = await chunks.next()) {
+          if (next.value.text) yield parser.push(next.value.text);
+        }
+        yield parser.flush();
+      },
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const startAnswer = async (message: string, files: InlineFile[], history: Turn[]): Promise<Answer> => {
   let lastError: unknown;
   for (const model of MODELS) {
     try {
-      return await ai!.models.generateContentStream({
-        model,
-        contents: [{ role: "user", parts }],
-        config: {
-          systemInstruction: SYSTEM_PROMPT,
-          maxOutputTokens: 1200,
-          // 2.5 modellerinde "düşünme"yi kapatmak cevabı hızlandırır;
-          // yeni modeller bu ayarı farklı yönetiyor, onlara gönderilmez.
-          ...(model.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
-        },
-      });
+      return await tryModel(model, message, files, history);
     } catch (error) {
       lastError = error;
     }
@@ -47,12 +99,28 @@ const startStream = async (message: string, files: InlineFile[] = []) => {
 // Dosyasız mesajlar küçük kalır; dosya eklenince sınır genişler: en fazla 4
 // dosya, tek dosya en fazla 3 MB, hepsi birlikte en fazla 4 MB (base64 ile
 // ~5.4 MB). Netlify fonksiyon gövde sınırı 6 MB.
-const MAX_BODY_BYTES = 4_000;
+const MAX_BODY_BYTES = 12_000;
 const MAX_BODY_WITH_FILE = 5_700_000;
 const MAX_FILES = 4;
 const MAX_FILE_BYTES = 3 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf", "text/plain", "text/csv"]);
+// Önceki soru ve cevaplar: "peki bunda ne kullandı?" gibi devam soruları anlaşılsın diye
+// tarayıcı son birkaçını da gönderir. Ziyaretçinin soruları yine süzgeçten geçer.
+const MAX_PAIRS = 3;
+const MAX_ANSWER_LENGTH = 1_500;
+
+const parseHistory = (value: unknown): Turn[] => {
+  if (!Array.isArray(value)) return [];
+  const turns: Turn[] = [];
+  for (const pair of value.slice(-MAX_PAIRS) as ({ q?: unknown; a?: unknown } | null)[]) {
+    const { q, a } = pair ?? {};
+    if (typeof q !== "string" || typeof a !== "string" || !a.trim() || !sanitizeInput(q).safe) continue;
+    turns.push({ role: "user", text: q }, { role: "model", text: a.slice(0, MAX_ANSWER_LENGTH) });
+  }
+  return turns;
+};
+
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 const parseFile = (value: unknown): InlineFile | null | "bad" => {
@@ -121,10 +189,12 @@ export default async (req: Request, context: { ip?: string }) => {
 
   let message: unknown;
   let filesField: unknown;
+  let history: Turn[] = [];
   try {
-    const body = JSON.parse(raw) as { message?: unknown; files?: unknown };
+    const body = JSON.parse(raw) as { message?: unknown; files?: unknown; history?: unknown };
     message = body.message;
     filesField = body.files;
+    history = parseHistory(body.history);
   } catch {
     return json(400, { error: "bad_request" });
   }
@@ -157,25 +227,22 @@ export default async (req: Request, context: { ip?: string }) => {
   }
 
   try {
-    const result = await startStream(message.trim(), files);
+    const answer = await startAnswer(message.trim(), files, history);
 
     // Yanıt NDJSON: her satır bir olay — {"t":"step",...} düşünme adımı,
     // {"t":"text",...} cevap parçası. İstemci adımları zaman çizelgesinde gösterir.
     const encoder = new TextEncoder();
-    const parser = new ThinkingParser();
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
         const send = (events: ChatEvent[]) => {
           for (const event of events) controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
         };
         try {
-          for await (const chunk of result) {
-            if (chunk.text) send(parser.push(chunk.text));
-          }
+          send(answer.ready);
+          for await (const events of answer.rest()) send(events);
         } catch {
           // stream ortasında koparsa elimizdekiyle bitir
         } finally {
-          send(parser.flush());
           controller.close();
         }
       },

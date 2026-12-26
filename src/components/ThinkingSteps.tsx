@@ -17,7 +17,7 @@ const groupSteps = (steps: ThinkingStep[]): StepGroup[] => {
 };
 
 const formatSeconds = (ms: number) =>
-    `${(ms / 1000).toLocaleString('tr-TR', { maximumFractionDigits: ms < 10_000 ? 1 : 0 })} sn`;
+    `${(ms / 1000).toLocaleString('en-US', { maximumFractionDigits: ms < 10_000 ? 1 : 0 })} s`;
 
 const Timeline = ({ steps, live }: { steps: ThinkingStep[]; live: boolean }) => {
     const groups = groupSteps(steps);
@@ -30,7 +30,7 @@ const Timeline = ({ steps, live }: { steps: ThinkingStep[]; live: boolean }) => 
                         <span className="think-dot" aria-hidden="true" />
                         <span className="think-text">{group.step.text}</span>
                         {!live && group.ruledOut.length > 0 && (
-                            <span className="think-count">{group.ruledOut.length} elendi</span>
+                            <span className="think-count">{group.ruledOut.length} ruled out</span>
                         )}
                         {group.ruledOut.length > 0 && (
                             <ul className="think-sub">
@@ -52,7 +52,7 @@ const Timeline = ({ steps, live }: { steps: ThinkingStep[]; live: boolean }) => 
 /**
  * Makapaka'nın cevap öncesi düşünme adımları.
  * - Düşünürken: canlı sayaç + adımlar geldikçe beliren zaman çizelgesi
- * - Cevap başlayınca: "1,8 sn düşündü · 1 elendi" özetine katlanır, tıklanınca açılır
+ * - Cevap başlayınca: "Thought for 1.8 s · 1 ruled out" özetine katlanır, tıklanınca açılır
  */
 const ThinkingSteps = ({ thinking }: { thinking: Thinking }) => {
     const live = thinking.durationMs === undefined;
@@ -72,7 +72,7 @@ const ThinkingSteps = ({ thinking }: { thinking: Thinking }) => {
         return (
             <div className="think is-live" role="status" aria-live="polite">
                 <div className="think-head">
-                    <span className="think-shimmer">Düşünüyor</span>
+                    <span className="think-shimmer">Thinking</span>
                     <span className="think-time">{formatSeconds(Math.max(0, now - thinking.startedAt))}</span>
                 </div>
                 {thinking.steps.length > 0 && <Timeline steps={thinking.steps} live />}
@@ -92,8 +92,8 @@ const ThinkingSteps = ({ thinking }: { thinking: Thinking }) => {
                 aria-expanded={open}
                 aria-controls={panelId}
             >
-                <span>{formatSeconds(thinking.durationMs ?? 0)} düşündü</span>
-                {ruledOutCount > 0 && <span className="think-meta">· {ruledOutCount} elendi</span>}
+                <span>Thought for {formatSeconds(thinking.durationMs ?? 0)}</span>
+                {ruledOutCount > 0 && <span className="think-meta">· {ruledOutCount} ruled out</span>}
                 <svg className="think-chevron" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

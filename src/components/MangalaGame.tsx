@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { type Board, type Player, DRAW, initialBoard, step, validMoves } from '../mangala/engine.ts';
 import type { Level, WorkerIn, WorkerOut } from '../mangala/ai.worker.ts';
+import './mangala.css';
 
 /* Mangala oyunu: AlphaZero ile eğitilen modele (makapaka) karşı, tarayıcıda.
-   Oyun başlamadan tahta bulanık, üstünde oyun ayarları (zorluk, kim başlar).
-   Mangala Bot'un proje sayfasında şemanın üstünde durur.
+   Oyun başlamadan tahta soluk, üstünde oyun ayarları (zorluk, kim başlar).
+   Mangala Bot'un proje sayfasında girişin altında durur; stili mangala.css'te.
    Sen hep alttaki oyuncusun (kuyular 0-5, hazine 6, sağda).
    Yapay zeka üstte: kuyuları soldan sağa 12..7, hazinesi (13) solda.
    Taşlar saat yönünün tersine dağıldığı için bu yerleşim gerçek tahtayla aynı. */
@@ -13,7 +14,7 @@ const AI: Player = 1;
 
 type Phase = 'idle' | 'human' | 'ai' | 'animating' | 'over' | 'error';
 
-const LEVEL_LABEL: Record<Level, string> = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' };
+const LEVEL_LABEL: Record<Level, string> = { kolay: 'Easy', orta: 'Medium', zor: 'Hard' };
 
 /* hamlenin taş taş animasyonu için ara tahtalar: taşlar alınır, sonra birer birer bırakılır */
 const sowFrames = (board: Board, player: Player, action: number): { board: Board; at: number }[] => {
@@ -36,8 +37,9 @@ const sowFrames = (board: Board, player: Player, action: number): { board: Board
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// taşlar kareye yakın dizilir: 4 taş ikişer, 5 ve 6 taş üçer
 const Stones = ({ n }: { n: number }) => (
-    <span className="mg-stones" aria-hidden="true">
+    <span className="mg-stones" aria-hidden="true" style={{ '--per': Math.ceil(Math.sqrt(Math.min(n, 16))) } as CSSProperties}>
         {Array.from({ length: Math.min(n, 16) }, (_, i) => (
             <i key={i} />
         ))}
@@ -118,7 +120,7 @@ const MangalaGame = () => {
             return;
         }
         if (r.next === mover) {
-            setNote(mover === HUMAN ? 'Son taş hazinene düştü, bir hamle daha senin.' : "makapaka'nın son taşı hazinesine düştü, tekrar oynuyor.");
+            setNote(mover === HUMAN ? 'Your last stone landed in your store, play again.' : 'The last stone landed in makapaka’s store, it plays again.');
         } else {
             setNote('');
         }
@@ -186,14 +188,14 @@ const MangalaGame = () => {
     const humanMoves = phase === 'human' ? validMoves(board, HUMAN) : [];
 
     let status: string;
-    if (phase === 'idle') status = ready ? 'Oyun ayarlarını seç ve başla.' : `makapaka hazırlanıyor… %${Math.round(progress * 100)}`;
-    else if (phase === 'error') status = 'makapaka yüklenemedi. Sayfayı yenilemeyi dene.';
+    if (phase === 'idle') status = ready ? 'Pick a level and start.' : 'makapaka is getting ready.';
+    else if (phase === 'error') status = 'makapaka could not load. Try refreshing the page.';
     else if (phase === 'over') {
-        const diff = `${board[6]} - ${board[13]}`;
-        status = winner === DRAW ? `Berabere bitti (${diff}).` : winner === HUMAN ? `Kazandın! (${diff})` : `makapaka kazandı (${diff}).`;
-    } else if (phase === 'ai' || (phase === 'animating' && turn === AI)) status = 'makapaka düşünüyor…';
-    else if (phase === 'animating') status = 'Taşlar dağılıyor…';
-    else status = 'Sıra sende. Alttaki kuyulardan birini seç.';
+        const diff = `${board[6]} to ${board[13]}`;
+        status = winner === DRAW ? `It’s a draw, ${diff}.` : winner === HUMAN ? `You won, ${diff}.` : `makapaka won, ${diff}.`;
+    } else if (phase === 'ai' || (phase === 'animating' && turn === AI)) status = 'makapaka is thinking.';
+    else if (phase === 'animating') status = 'Sowing the stones.';
+    else status = 'Your turn. Pick one of the pits at the bottom.';
 
     // kuyu: taşlar içinde; taş sayısı kuyunun altında ve dışında
     const pit = (i: number) => {
@@ -213,7 +215,7 @@ const MangalaGame = () => {
                     className={cls}
                     disabled={!playable}
                     onClick={() => onPit(i)}
-                    aria-label={`${mine ? 'Senin' : "makapaka'nın"} ${mine ? i + 1 : 13 - i}. kuyusu, ${board[i]} taş`}
+                    aria-label={`${mine ? 'Your' : 'makapaka’s'} pit ${mine ? i + 1 : 13 - i}, ${board[i]} stones`}
                 >
                     <Stones n={board[i]} />
                 </button>
@@ -223,7 +225,7 @@ const MangalaGame = () => {
     };
 
     const store = (i: number, label: string) => (
-        <div className={`mg-store ${i === 6 ? 'is-mine' : 'is-ai'}${highlight === i ? ' is-last' : ''}`} aria-label={`${label} hazinesi, ${board[i]} taş`}>
+        <div className={`mg-store ${i === 6 ? 'is-mine' : 'is-ai'}${highlight === i ? ' is-last' : ''}`} aria-label={`${label}, store, ${board[i]} stones`}>
             <span className="mg-store-label">{label}</span>
             <Stones n={board[i]} />
             <span className="mg-store-count">{board[i]}</span>
@@ -233,60 +235,48 @@ const MangalaGame = () => {
     const aiPct = aiValue === null ? null : Math.round(((aiValue + 1) / 2) * 100);
 
     return (
-        <div className="pd-game">
-                <section className="mg-wrap">
-                    {phase !== 'idle' && (
-                        <div className="mg-bar">
-                            <p className="mg-mode">
-                                {LEVEL_LABEL[level]} · {aiFirst ? 'Önce makapaka' : 'Önce sen'}
-                            </p>
-                            <button type="button" className="mg-new" onClick={newGame}>Yeni oyun</button>
-                        </div>
-                    )}
-
-                    <div className={`mg-board${phase === 'idle' ? ' is-idle' : ''}`}>
-                        <div className="mg-board-inner">
-                            {store(13, 'makapaka')}
-                            <div className="mg-rows">
-                                <div className="mg-row">{[12, 11, 10, 9, 8, 7].map(pit)}</div>
-                                <div className="mg-row">{[0, 1, 2, 3, 4, 5].map(pit)}</div>
-                            </div>
-                            {store(6, 'Sen')}
-                        </div>
-
-                        {/* oyun başlamadan: tahta bulanık, üstünde oyun ayarları */}
-                        {phase === 'idle' && (
-                            <div className="mg-setup" role="group" aria-labelledby="mg-setup-title">
-                                <p className="mg-setup-title" id="mg-setup-title">Oyun ayarları</p>
-                                <p className="mg-setup-label">Zorluk</p>
-                                <div className="mg-seg">
-                                    {(Object.keys(LEVEL_LABEL) as Level[]).map((l) => (
-                                        <button key={l} type="button" className={level === l ? 'is-on' : ''} onClick={() => setLevel(l)} aria-pressed={level === l}>
-                                            {LEVEL_LABEL[l]}
-                                        </button>
-                                    ))}
-                                </div>
-                                <p className="mg-setup-label">Kim başlasın</p>
-                                <div className="mg-seg">
-                                    <button type="button" className={!aiFirst ? 'is-on' : ''} onClick={() => setAiFirst(false)} aria-pressed={!aiFirst}>Önce sen</button>
-                                    <button type="button" className={aiFirst ? 'is-on' : ''} onClick={() => setAiFirst(true)} aria-pressed={aiFirst}>Önce makapaka</button>
-                                </div>
-                                <button type="button" className="mg-start" onClick={start} disabled={!ready}>
-                                    {ready ? 'Başla' : `Hazırlanıyor… %${Math.round(progress * 100)}`}
-                                </button>
-                            </div>
-                        )}
+        <section className="mg" aria-label="Play mangala against makapaka">
+            <div className={`mg-board${phase === 'idle' ? ' is-idle' : ''}`}>
+                <div className="mg-inner" inert={phase === 'idle'}>
+                    {store(13, 'makapaka')}
+                    <div className="mg-rows">
+                        <div className="mg-row">{[12, 11, 10, 9, 8, 7].map(pit)}</div>
+                        <div className="mg-row">{[0, 1, 2, 3, 4, 5].map(pit)}</div>
                     </div>
+                    {store(6, 'You')}
+                </div>
 
-                    <div className="mg-status" aria-live="polite">
-                        <p className="mg-status-main">{status}</p>
-                        {note && phase !== 'over' && <p className="mg-status-note">{note}</p>}
-                        {aiPct !== null && phase !== 'over' && (
-                            <p className="mg-status-note">makapaka'nın kendi kazanma beklentisi: %{aiPct}</p>
-                        )}
+                {/* oyun başlamadan: tahta soluk, üstünde oyun ayarları */}
+                {phase === 'idle' && (
+                    <div className="mg-setup" role="group" aria-label="Game settings">
+                        <div className="mg-seg" role="group" aria-label="Level">
+                            {(Object.keys(LEVEL_LABEL) as Level[]).map((l) => (
+                                <button key={l} type="button" onClick={() => setLevel(l)} aria-pressed={level === l}>{LEVEL_LABEL[l]}</button>
+                            ))}
+                        </div>
+                        <div className="mg-seg" role="group" aria-label="Who starts">
+                            <button type="button" onClick={() => setAiFirst(false)} aria-pressed={!aiFirst}>You start</button>
+                            <button type="button" onClick={() => setAiFirst(true)} aria-pressed={aiFirst}>makapaka starts</button>
+                        </div>
+                        <button type="button" className="mg-start" onClick={start} disabled={!ready}>
+                            {ready ? 'Play' : `Loading ${Math.round(progress * 100)}%`}
+                        </button>
                     </div>
-                </section>
-        </div>
+                )}
+            </div>
+
+            <div className="mg-status">
+                <div aria-live="polite">
+                    <p className="ab-md">{status}</p>
+                    <p className="ab-md mg-dim">
+                        {phase === 'over' || phase === 'idle' ? '' : note || (aiPct !== null ? `makapaka puts its chance to win at ${aiPct}%.` : '')}
+                    </p>
+                </div>
+                {phase !== 'idle' && (
+                    <button type="button" className="mg-new" onClick={newGame}>New game</button>
+                )}
+            </div>
+        </section>
     );
 };
 

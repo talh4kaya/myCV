@@ -5,15 +5,15 @@
 // Fonksiyon NDJSON döner: her satır ya bir düşünme adımı
 // ({"t":"step","text":...,"out":bool}) ya da bir cevap parçası ({"t":"text","v":...}).
 const CHAT_ENDPOINT = "/.netlify/functions/chat";
-const FIRST_CHUNK_TIMEOUT_MS = 20_000;
+const FIRST_CHUNK_TIMEOUT_MS = 30_000;
 
 const NETWORK_ERROR_MSG =
-  "Şu anda asistana ulaşamıyorum — bağlantın yavaş olabilir veya kullandığın ağ bu servise izin vermiyor olabilir. Sorularını doğrudan Talha'ya iletmek için sayfanın altındaki iletişim formunu ya da talh4kaya@gmail.com adresini kullanabilirsin.";
+  "I can't reach the assistant right now. Your connection may be slow, or your network may be blocking this service. You can write to Talha directly with the contact form on the home page or at talh4kaya@gmail.com.";
 const GENERIC_ERROR_MSG =
-  "Asistan şu anda yanıt veremiyor. Birazdan tekrar dene veya sayfanın altındaki iletişim bölümünden Talha'ya direkt yazabilirsin.";
+  "The assistant can't answer right now. Try again in a moment, or write to Talha with the contact form on the home page.";
 const RATE_LIMIT_MSG =
-  "Biraz hızlı gidiyoruz :) Bir dakika bekleyip tekrar sorabilirsin.";
-const BLOCKED_MSG = "Bu tür mesajlara yanıt veremiyorum.";
+  "That was a bit fast :) Wait a minute and ask again.";
+const BLOCKED_MSG = "I can't answer messages like this one.";
 
 export type StreamHandlers = {
   onStep: (text: string, ruledOut: boolean) => void;
@@ -33,15 +33,19 @@ const parseLine = (line: string): ServerEvent | null => {
   return null;
 };
 
+// önceki soru ve cevap; sunucu devam sorularını bunlarla anlar
+export type PastTurn = { q: string; a: string };
+
 export type OutgoingFile = { name: string; mime: string; data: string };
 
-const TOO_LARGE_MSG = "Eklediğin dosya çok büyük. Daha küçük bir dosyayla tekrar dene.";
+const TOO_LARGE_MSG = "The file you added is too large. Try again with a smaller one.";
 
 export const getGeminiResponseStream = async (
   userMessage: string,
   { onStep, onText }: StreamHandlers,
   files?: OutgoingFile[],
   stopSignal?: AbortSignal,
+  history: PastTurn[] = [],
 ): Promise<void> => {
   // İlk olay için timeout — stream başladıktan sonra zaten hızlı gelir.
   // Ziyaretçi "durdur"a basarsa (stopSignal) istek de iptal edilir.
@@ -54,7 +58,7 @@ export const getGeminiResponseStream = async (
     const res = await fetch(CHAT_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(files?.length ? { message: userMessage, files } : { message: userMessage }),
+      body: JSON.stringify({ message: userMessage, ...(files?.length && { files }), ...(history.length && { history }) }),
       signal: controller.signal,
     });
 

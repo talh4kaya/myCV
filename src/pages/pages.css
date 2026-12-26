@@ -1,0 +1,424 @@
+/* ══ Yeni tasarım: ana sayfa (pages/Home.tsx), Projeler ve Yarışmalar (pages/WorkPage.tsx),
+   proje sayfaları (pages/ProjectDetail.tsx) ══
+   Ölçüler alexandre-araujo.com/about'tan, 1920 ve 390 genişlikte ölçüldü:
+   24 sütun, sütun arası 16. Yazı boyları 56 (1199 ve altı 48, telefonda 36), 18, 13.
+   Bölüm araları 160 (kapaktan sonra 240).
+   Sayfanın yan kenarı sitenin --edge'i (üst menüyle aynı hizada dursun diye). */
+
+.ab {
+  --ab-xl: 3.5rem;      /* 56; 1199 ve altı 48, telefonda 36 → 40 */
+  --ab-lh: 1.1;
+  /* başlığın sağındaki yazı (18, satırı 1.45) bu kadar iner, büyük harflerin üstü bir
+     çizgide olur. Harf üstü satırın tepesinden boy x (satır / 2 - .3635) aşağıdadır (Inter). */
+  --cap-gap: calc(var(--ab-xl) * (var(--ab-lh) / 2 - .3635) - 1.125rem * (1.45 / 2 - .3635));
+  --ab-ink: var(--text);
+  --ab-dim: var(--text-faint);
+  --ab-card: var(--bg-card);   /* kartların zemini */
+  --ab-date: var(--text-dim);
+  --ab-ease: cubic-bezier(.19, 1, .22, 1);
+  color: var(--text);
+}
+:root[data-theme="light"] .ab { --ab-ink: #1d1e20; --ab-dim: #b6bdc8; --ab-card: #f3f4f6; --ab-date: #6f7988; }   /* referansın renkleri */
+@media (max-width: 1199px) { .ab { --ab-xl: 3rem; --ab-lh: 1.05; } }
+@media (max-width: 760px) { .ab { --ab-xl: clamp(2.25rem, 1.95rem + 1.08vw, 2.5rem); } }
+
+.ab-grid {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  column-gap: var(--gut);
+  padding-inline: var(--edge);
+}
+
+/* yazı ölçeği */
+.ab-xl { margin: 0; font: 500 var(--ab-xl)/var(--ab-lh) var(--font-display); letter-spacing: -0.0114em; }
+.ab-md { margin: 0; font-size: 1.125rem; line-height: 1.45; letter-spacing: -0.006em; }
+.ab-xs { font-size: .8125rem; line-height: 1.4; }
+
+/* ── sayfanın ölçüsü ──
+   Bütün sayfalar (usePageFrame): kenar 16
+   ve 24 sütun her boyda. */
+html[data-page="yeni"] { --edge: 16px; }
+/* referans gibi 10'luk ince kaydırma çubuğu ve yeri hep ayrılmış: sütunlar aynı genişlikte çıkar */
+html[data-page="yeni"] { scrollbar-gutter: stable; }
+html[data-page="yeni"]::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-page="yeni"]::-webkit-scrollbar-track { background: rgba(0, 0, 0, .05); }
+html[data-page="yeni"]::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 5px; background: rgba(0, 0, 0, .4) padding-box; }
+html[data-page="yeni"]::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, .6) padding-box; }
+html[data-page="yeni"]:not([data-theme="light"])::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); }
+html[data-page="yeni"]:not([data-theme="light"])::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .35) padding-box; }
+
+/* ── kapak: referansla birebir ──
+   referansın üç boyu: 1200 ve üstü, 761 ile 1199 arası, 760 ve altı (ölçüleri yanlarında) */
+.ab-head { --ab-top: 320px; padding-top: calc(var(--ab-top) - var(--nav-h)); }   /* başlığın sayfanın üstüne uzaklığı */
+.ab-title { grid-column: 1 / -1; font-weight: 400; color: var(--ab-ink); }
+.ab-title > span { display: block; }
+.ab-sub { color: var(--ab-dim); }
+.ab-cover {
+  grid-column: 1 / -1;
+  height: 848px;   /* referansta 768; her boyda onun yaklaşık %10 uzunu */
+  margin-top: 32px;
+  /* ortasında makapaka çubuğu */
+  background: url(/images/makapaka-bg-2560.jpg) center / cover, var(--bg-card);
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ab-intro { grid-column: 19 / -1; margin-top: 32px; color: var(--ab-ink); }
+
+/* açılış: her parça kendinden önceki oturunca gelir. Başlık kelime kelime (110 ms
+   arayla), alt satır, sonra kart, karttaki soru çubuğu, en son açıklama; toplam 3,5 sn.
+   Projeler ve Yarışmalar'da başlıktan sonra süzgeç, sonra kartlar tek tek. */
+.ab { --rise-gap: 110ms; --rise-turn: 350ms; }   /* kelime arası; alt satırdan önceki ek bekleme */
+.ab-w { display: inline-block; animation: ab-word 1s var(--ab-ease) both; animation-delay: calc(var(--i) * var(--rise-gap) + var(--turn) * var(--rise-turn)); }
+.ab-cover { animation: ab-cover 1.5s var(--ab-ease) 1.6s both; }
+.ab-cover .lp-chat { animation: ab-bar .9s var(--ab-ease) 2.4s both; }
+.ab-intro { animation: ab-intro .9s var(--ab-ease) 2.8s both; }
+@keyframes ab-word { from { opacity: 0; transform: translateY(calc(var(--ab-lh) * .75em)); } }
+@keyframes ab-cover { from { opacity: 0; transform: translateY(35%); } }
+@keyframes ab-bar { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+@keyframes ab-intro { from { opacity: 0; transform: translateY(2.175em); } }
+
+@media (max-width: 1199px) {
+  .ab-head { --ab-top: clamp(200px, 451px - 22.86vw, 264px); }   /* 820'de 264, 1100'de 200 */
+  .ab-cover { height: calc((100vw - 42px) * .62); }   /* referansta 16:9 */
+  .ab-intro { grid-column: 17 / -1; }
+}
+@media (max-width: 999px) {
+  .ab-cover { margin-top: 24px; }
+  .ab-intro { grid-column: 13 / -1; margin-top: 16px; }
+}
+@media (max-width: 760px) {
+  .ab-head { --ab-top: 216px; }
+}
+@media (max-width: 600px) {
+  .ab-cover { height: auto; aspect-ratio: 358 / 524; }
+}
+
+/* ── kayan liste (ScrollList): referansla birebir (ölçüleri yanlarında) ──
+   1000 ve üstü: solda liste ekranın dikey ortasında sabit, sağda kare kartlar
+   (açıklamayla aynı sütunlar), aralar 16. Etkin alanın adı koyu ve ikonu
+   görünür; diğerleri soluk. */
+.ab-exp { margin-top: 240px; padding-bottom: 160px; align-items: start; }   /* açıklamanın altından */
+.ab-exp-aside {
+  grid-column: 1 / 19;
+  position: sticky;
+  top: 50vh;
+  margin-top: 144px;
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 8px;
+}
+.ab-exp-item { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-height: calc(var(--ab-xl) * var(--ab-lh)); }
+.ab-exp-icon { grid-column: 1; opacity: 0; color: var(--ab-ink); transition: opacity .4s ease; }   /* alanın ikonu, çerçevesiz */
+.ab-exp-icon svg { display: block; width: 48px; height: 48px; fill: currentColor; }
+.ab-exp-name { grid-column: 4 / -1; justify-self: start; color: var(--ab-dim); font-weight: 400; white-space: nowrap; transition: color .4s ease; }
+.ab-exp-item.is-on .ab-exp-icon { opacity: 1; }
+.ab-exp-item.is-on .ab-exp-name { color: var(--ab-ink); }
+
+.ab-exp-tiles { grid-column: 19 / -1; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+.ab-exp-group { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+/* proje kartı: üstte logo ve durum, altta kurum, ad ve tek cümle; tamamı bağlantı */
+.ab-tile {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: var(--ab-card);
+  color: var(--ab-ink);
+  transition: background .2s ease;
+}
+a.ab-tile:hover { background: color-mix(in srgb, var(--ab-card) 94%, var(--ab-ink)); }
+.ab-tile:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: -2px; }
+.ab-tile-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: auto; padding-bottom: 16px; }
+.ab-tile-top img { width: auto; height: 32px; max-width: 96px; object-fit: contain; object-position: left center; }
+:root[data-theme="light"] .ab-tile-top img[src*="gfast"] { filter: brightness(0); }   /* logo beyaz çizilmiş, açık zeminde siyaha döner */
+.ab-tile-status { margin-left: auto; color: var(--ab-date); white-space: nowrap; }
+.ab-tile-org { color: var(--ab-date); }
+.ab-tile-text { margin-top: 8px; padding-right: 40px; color: var(--ab-date); text-wrap: pretty; }   /* sağda oka yer */
+/* sağ altta ok: son satırla aynı hizada, karta gelince 4 piksel sağa kayar */
+.ab-tile-go { position: absolute; right: 24px; bottom: 25px; width: 24px; height: 24px; transition: transform .3s var(--ab-ease); }
+.ab-tile:is(:hover, :focus-visible) .ab-tile-go { transform: translateX(4px); }
+@media (max-width: 1199px) {
+  .ab-exp { margin-top: 180px; }
+  .ab-exp-aside { grid-column: 1 / 17; }
+  .ab-exp-tiles { grid-column: 17 / -1; }
+}
+/* kart 320'nin altına inince (1000 ile 1365 arası) yazı bir boy küçülür, kart kare kalır */
+@media (min-width: 1000px) and (max-width: 1365px) {
+  .ab-tile { padding: 16px; }
+  .ab-tile .ab-md { font-size: 1rem; line-height: 22px; }
+  .ab-tile-text { margin-top: 4px; padding-right: 32px; }
+  .ab-tile-go { right: 16px; bottom: 15px; }
+}
+/* 999 ve altı: düzen aynı, kartlar sağ yarıda; ada yer açmak için ikon yok, ad 40 */
+@media (max-width: 999px) {
+  .ab-exp-aside { grid-column: 1 / 13; }
+  .ab-exp-icon { display: none; }
+  .ab-exp-name { grid-column: 1 / -1; font-size: 2.5rem; }
+  .ab-exp-tiles { grid-column: 13 / -1; }
+}
+/* telefon: etkin alanın adı menünün altında sabit durur, kartlar tam genişlikte altından geçer.
+   (Referansta ad kartların önünde ortada; bizim kartlarda yazı olduğu için üstüne binerdi.) */
+@media (max-width: 760px) {
+  .ab-exp { display: block; margin-top: 112px; padding-bottom: 112px; }
+  .ab-exp-aside { top: var(--nav-h); z-index: 2; height: 72px; margin-top: 0; transform: none; background: var(--bg); }
+  .ab-exp-item { position: absolute; inset: 0; display: flex; align-items: center; gap: 12px; min-height: 0; opacity: 0; transition: opacity .3s ease; }
+  .ab-exp-item.is-on { opacity: 1; }
+  .ab-exp-icon { display: block; }
+  .ab-exp-icon svg { width: 32px; height: 32px; }
+  .ab-exp-name { font-size: var(--ab-xl); }
+  .ab-tile { aspect-ratio: auto; min-height: 320px; }
+}
+
+/* ── deneyimler ve iletişim ──
+   Experience'ta çubuk ortada, yazılar sola yaslı: başlık kapak başlığının hizasında (sayfanın sol kenarı),
+   anlatım sayfanın sağ yarısında (13. sütundan sağ kenara). Get in touch
+   baştan sona ortalı. Yazılar yalnızca
+   sayfanın üç boyunda: büyük başlık, 18'lik gövde, 13'lük küçük yazı. Bölüm araları 160. */
+.ab { --ab-form: 8 / 18; }
+@media (max-width: 1199px) { .ab { --ab-form: 6 / 20; } }
+@media (max-width: 999px) { .ab { --ab-form: 4 / 22; } }
+
+.ab-road-title, .ab-contact-title { color: var(--ab-ink); font-weight: 400; }
+.ab-contact-title { grid-column: 1 / -1; justify-self: center; text-align: center; }
+.ab-road-title { grid-column: 1 / 13; }
+
+/* Experience tek başına bir ekran: başlık ve anlatım üstte, çubuk altta; aradaki boşluk
+   ekranın boyuna göre açılır. Çok uzun ekranda dağılmasın diye en fazla 1080. */
+.ab-road {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(64px, 11svh, 112px);
+  min-height: min(100svh, 1080px);
+  padding-block: calc(var(--nav-h) + clamp(32px, 10svh, 96px)) clamp(64px, 21svh, 200px);   /* alt boşluk çubuğun yerini belirler */
+}
+@media (max-width: 760px) { .ab-road { padding-bottom: 128px; } }
+
+/* duraklar 24 sütunu dörde böler, her biri kendi payının ortasında: çubuğun solunda ve
+   sağında eşit boşluk kalır. Durak adı menüdeki bağlantılarla aynı kutu. */
+.ab-road-line {
+  --ab-line: calc(32px + 28px + 4px);   /* adın kutusu, boşluk, noktanın yarısı */
+  position: relative;
+  margin: 0;
+  list-style: none;
+}
+/* çizgi yalnızca noktaları birleştirir: her durağın noktasından bir sonrakinin noktasına */
+.ab-stop:not(:last-child)::before,
+.ab-stop.is-auto:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 50%;   /* noktanın ortasından bir sonrakinin ortasına */
+  width: calc(100% + var(--gut));
+  top: var(--ab-line);
+  border-top: 1px solid var(--border);
+}
+.ab-stop { grid-column: span 6; position: relative; }
+.ab-stop > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.ab-stop-name {
+  padding: 3px 10px;
+  border-radius: 12px;
+  color: var(--ab-dim);
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+.ab-stop-dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin-top: 28px;   /* durak adı ile çizgi arası */
+  border: 1px solid var(--ab-dim);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: border-color .2s ease, background .2s ease;
+}
+.ab-stop-role { margin-top: 28px; color: var(--ab-dim); transition: color .2s ease; }
+.ab-stop-when { margin-top: 2px; color: var(--ab-date); }   /* 13'lük yazı soluk renkte okunmuyor; referansın tarih rengi */
+.ab-stop > button:hover .ab-stop-name { background: var(--ab-card); color: var(--ab-ink); }
+.ab-stop > button:hover .ab-stop-role { color: var(--ab-ink); }
+.ab-stop > button:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 6px; border-radius: 4px; }
+.ab-stop.is-on .ab-stop-name { background: var(--ab-ink); color: var(--bg); }
+.ab-stop.is-on .ab-stop-dot { border-color: var(--ab-ink); background: var(--ab-ink); }
+.ab-stop.is-on .ab-stop-role { color: var(--ab-ink); }
+.ab-stop.is-next .ab-stop-dot { border-style: dashed; }
+/* kendiliğinden ilerlerken seçili durağın çizgisi bir sonrakine doğru dolar */
+.ab-stop.is-auto:not(:last-child)::after {
+  border-top-color: var(--ab-ink);
+  transform-origin: left;
+  animation: ab-fill var(--step-ms) linear both;
+}
+@keyframes ab-fill { from { transform: scaleX(0); } }
+
+/* seçilen durağın anlatımı: şirket üstte yazı altta; dördü üst üste, boy en uzununki (çubuk oynamaz) */
+.ab-road-stack { grid-column: 13 / -1; display: grid; grid-template-columns: minmax(0, 1fr); padding-top: var(--cap-gap); color: var(--ab-ink); }
+.ab-road-detail { grid-area: 1 / 1; transition: opacity .3s ease; }
+.ab-road-detail.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
+.ab-road-dim { color: var(--ab-dim); }
+.ab-road-text { margin-top: 24px; }
+
+/* iletişim: ekranın en az %65'i; ortasında 56'lık başlık, 32 altında hep açık form.
+   Altındaki boşluk 110 (1199 ve altı 80). */
+.ab-contact { min-height: 65svh; margin-bottom: 110px; padding-block: 64px; align-content: center; }
+@media (max-width: 1199px) { .ab-contact { margin-bottom: 80px; } }
+/* footer'ın kendi üst boşluğu bu sayfada yok */
+:root body:has(.ab) .site-footer { margin-top: 0; }
+.ab-contact-form { grid-column: var(--ab-form); }
+.ab-contact .contact-panel { margin: 0; padding: 32px 0 0; }
+.ab-contact .contact-form { gap: 8px; }
+.ab-contact .contact-form-row { gap: 8px; }
+.ab-contact .contact-form :is(input, textarea) {
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: var(--ab-card);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 26px;
+  letter-spacing: -0.006em;
+  color: var(--ab-ink);
+}
+.ab-contact .contact-form :is(input, textarea)::placeholder { color: var(--ab-dim); }
+.ab-contact .contact-form :is(input, textarea):focus { border-color: var(--ab-dim); }
+/* mesaj kutusunun altı: solda profiller, sağda gönder; ikisi de kutunun kenarında ve aynı hizada */
+.ab-contact .contact-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px; }
+.ab-contact .contact-form-links { display: flex; gap: 16px; font-size: 1.125rem; font-weight: 400; line-height: 40px; letter-spacing: -0.006em; }
+.ab-contact .contact-form-links a { color: var(--ab-date); transition: color .2s var(--ab-ease); }
+.ab-contact .contact-form-links a:is(:hover, :focus-visible) { color: var(--ab-ink); }
+.ab-contact .contact-form .btn,
+.ab-contact .contact-form .btn:has(.btn-dot) {
+  flex: none;
+  height: 40px;
+  margin-top: 0;
+  padding: 0 16px;
+  gap: 8px;
+  border-radius: 16px;
+  background: var(--ab-ink);
+  color: var(--bg);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 26px;
+}
+.ab-contact .btn-dot { width: auto; height: auto; background: none; color: inherit; }
+.ab-contact .form-status { font-size: .8125rem; font-weight: 400; }
+
+/* ── Projeler ve Yarışmalar: iki satırlık başlık, süzgeç, kartlar ──
+   Kartlar ana sayfadakiyle aynı; 1200 ve üstü dört, 761 ve üstü iki sütun, telefonda tek. */
+.ab-list-head { --ab-top: 200px; padding-top: calc(var(--ab-top) - var(--nav-h)); }
+.ab-filter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin: 56px 0 24px; }   /* seçili kutunun kenarı çizgide; hangisi seçilirse seçilsin yeri oynamaz */
+.ab-filter button {
+  position: relative;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ab-date);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 26px;
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.ab-filter button::after { content: ''; position: absolute; inset: -6px -2px; }   /* dokunma alanı */
+.ab-filter button:hover { background: var(--ab-card); color: var(--ab-ink); }
+.ab-filter button[aria-pressed="true"] { background: var(--ab-ink); color: var(--bg); }
+.ab-filter button:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }
+.ab-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0 var(--edge) 96px; list-style: none; }
+.ab-cards > li { display: grid; min-width: 0; }   /* kart satırın boyuna uzar, yazısı sığmazsa kendisi büyür */
+.ab-cards .ab-tile { width: 100%; min-width: 0; scroll-margin-top: calc(var(--nav-h) + 16px); animation: ab-card .9s var(--ab-ease) calc(1.7s + var(--n) * 110ms) both; }
+.ab-cards.is-quick .ab-tile { animation-duration: .5s; animation-delay: calc(var(--n) * 40ms); }
+.ab-filter { animation: ab-card .9s var(--ab-ease) 1.4s both; }
+@keyframes ab-card { from { opacity: 0; transform: translateY(24px); } }
+.ab-tile.is-target { background: color-mix(in srgb, var(--ab-card) 93%, var(--ab-ink)); }   /* adresteki #ad ile gelinen kart */
+.ab-tile-lead { margin-bottom: 8px; font: 400 2rem/1.1 var(--font-display); letter-spacing: -0.0114em; }   /* yarışmada alınan sonuç */
+@media (max-width: 1199px) {
+  .ab-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-cards .ab-tile { aspect-ratio: 8 / 5; }
+}
+@media (max-width: 760px) {
+  .ab-list-head { --ab-top: 136px; }
+  .ab-filter { margin-block: 32px 16px; }
+  .ab-cards { grid-template-columns: minmax(0, 1fr); padding-bottom: 48px; }
+  .ab-cards .ab-tile { aspect-ratio: auto; min-height: 260px; }
+}
+
+/* ── proje sayfası ──
+   Experience'ın düzeni: başlık sol yarıda, okunan yazı sağ yarıda (13. sütundan). */
+.ab-half { grid-column: 13 / -1; padding-top: var(--cap-gap); color: var(--ab-ink); text-wrap: pretty; }
+.ab-project .ab-title { grid-column: 1 / 13; padding-right: 32px; text-wrap: balance; }
+.ab-lead-in { animation: ab-card .9s var(--ab-ease) 1.4s both; }
+/* 404 ve hata sayfasının düğmesi (formdaki gönder düğmesinin ölçüsü) ve yazı içi bağlantı */
+.ab-btn { display: inline-block; margin-top: 24px; padding: 7px 16px; border: 0; border-radius: 16px; background: var(--ab-ink); color: var(--bg); font: inherit; font-size: 1.125rem; line-height: 26px; letter-spacing: -0.006em; cursor: pointer; transition: opacity .2s ease; }
+.ab-btn:hover { opacity: .85; }
+.ab-btn:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }
+.ab-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ab-note { padding-bottom: 160px; }
+.mg + .ab-note { margin-top: 96px; padding-bottom: 0; }
+.ab-more { margin-top: 96px; }
+.ab-more > h2 { padding: 0 var(--edge) 24px; font-size: 2.5rem; }   /* bölüm başlıklarından bir boy küçük */
+/* akan vitrin (MoreProjects): iki liste yan yana, ikisi de kendi eni kadar sola kayar.
+   Kart çok geniş ekranda büyür ki tek liste ekranı hep doldursun. */
+.ab-flow { --w: max(300px, 100vw / var(--count)); --gap: 16px; display: flex; padding: 0 var(--edge) 96px; overflow: clip; }
+.ab-flow ul { flex: none; display: flex; gap: var(--gap); margin: 0; padding: 0 var(--gap) 0 0; list-style: none; animation: ab-flow calc(var(--count) * 7s) linear infinite; }
+.ab-flow li { flex: none; display: grid; width: var(--w); }
+.ab-flow:is(:hover, :active) ul { animation-play-state: paused; }
+.ab-flow:has(:focus-visible) { overflow: auto hidden; }
+.ab-flow:has(:focus-visible) ul { animation: none; }
+@keyframes ab-flow { to { transform: translateX(-100%); } }
+/* küçük kart: tek cümlesi yok */
+.ab-more .ab-tile { aspect-ratio: auto; min-height: 208px; padding: 16px; animation: none; }
+.ab-more .ab-tile .ab-md { font-size: 1rem; line-height: 22px; }
+.ab-more .ab-tile-top { gap: 8px; }
+.ab-more .ab-tile-top img { height: 24px; max-width: 72px; }
+.ab-more .ab-tile-name { padding-right: 28px; text-wrap: pretty; }   /* sağda oka yer */
+.ab-more .ab-tile-text { display: none; }
+.ab-more .ab-tile-go { right: 16px; bottom: 17px; width: 20px; height: 20px; }
+@media (max-width: 1199px) { .ab-more { margin-top: 64px; } .ab-flow { --w: 248px; } }
+@media (max-width: 760px) {
+  .ab-project .ab-title { grid-column: 1 / -1; padding-right: 0; }
+  .ab-half { padding-top: 24px; }
+  .ab-note { padding-bottom: 96px; }
+  .mg + .ab-note { margin-top: 64px; }
+  .ab-more { margin-top: 48px; }
+  .ab-more > h2 { padding-bottom: 20px; font-size: 1.75rem; }
+  .ab-flow { --w: 200px; --gap: 8px; padding-bottom: 48px; }
+  .ab-more .ab-tile { min-height: 168px; padding: 12px; }
+  .ab-more .ab-tile-go { right: 12px; bottom: 13px; }
+}
+
+/* telefon: tek sütun; duraklar ikişer, çizgisiz */
+@media (max-width: 760px) {
+  .ab-grid { grid-template-columns: minmax(0, 1fr); }   /* 24 sütunun araları dar ekrana sığmaz */
+  .ab-grid > * { grid-column: 1 / -1; }
+  .ab-road-line { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  .ab-road-line > .ab-stop { grid-column: auto; }
+  .ab-stop::before, .ab-stop::after, .ab-stop-dot { display: none; }
+  .ab-stop-role { margin-top: 12px; }
+  .ab-road-stack { margin-top: 32px; padding-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-flow { overflow: auto hidden; }
+  .ab-flow ul { animation: none; }
+  .ab-flow ul + ul { display: none; }
+  .ab-w, .ab-cover, .ab-cover .lp-chat, .ab-intro, .ab-lead-in, .ab-filter, .ab-cards .ab-tile { animation: none; }
+  .ab-road-detail, .ab-tile-go { transition: none; }
+  .ab-tile .ab-tile-go { transform: none !important; }
+}

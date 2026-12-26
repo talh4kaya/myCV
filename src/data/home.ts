@@ -1,102 +1,40 @@
-/* Ana sayfanın metinleri. Hem ana sayfa (src/pages/Home.tsx) hem de build
-   sırasında yapay zeka ajanları için üretilen Markdown dosyaları
-   (build/agentDocs.ts) buradan okur. */
+/* Ana sayfanın metinleri. Hem sayfa (src/pages/Home.tsx) hem de build sırasında
+   yapay zeka ajanları için üretilen Markdown (build/agentDocs.ts) buradan okur. */
 
-// Projeler alanlarına göre kümelenmiş dört sütun (jaeyi'deki "Specialties" gibi).
-// İsimler ve linkler GitHub'daki repolara göre; repo'su olan etikete tıklayınca
-// GitHub'da açılır. Kurum içi projelerin (Lakehouse, Agent, OCR) repo'su yok.
-const GH = 'https://github.com/talh4kaya/';
-export const SPECIALTIES: { name: string; desc: string; projects: { label: string; href?: string }[] }[] = [
-    {
-        name: 'Veri mühendisliği',
-        desc: 'Dağınık veriyi toplayan, temizleyen ve herkese yalnızca yetkisi olanı gösteren veri platformları.',
-        projects: [
-            { label: 'Kurumsal Data Lakehouse' },
-            { label: 'Uçtan Uca Big Data Pipeline', href: GH + 'big-data-pipeline' },
-            { label: 'Guardian-Flow: Uçtan Uca MLOps', href: GH + 'Data-Sci-end-to-end-MLops' },
-        ],
-    },
-    {
-        name: 'Yapay zekâ ajanları ve LLM',
-        desc: 'Veriyle çalışan, soru cevaplayan ve kullanıcının yetkisiyle iş yapan LLM tabanlı sistemler.',
-        projects: [
-            { label: 'Kurumsal AI Agent Platformu' },
-            { label: 'Kalem: Raporcu Agent', href: GH + 'kalem' },
-            { label: 'Repo-Chat: Lokal Kod Asistanı (RAG)', href: GH + 'repo-chat' },
-            { label: 'DSiyasi: Çok Ajanlı Siyasi Simülasyon', href: GH + 'dsiyasi' },
-            { label: 'AI Search: Prompta Göre Ürün Önerisi', href: GH + 'AI--Search' },
-            { label: 'makapaka: Bu Sitenin Asistanı', href: GH + 'myCV' },
-        ],
-    },
-    {
-        name: 'Makine öğrenmesi',
-        desc: 'Tablo verisinden tahmin üreten, deney yöneten ve kendi kendine oynayarak öğrenen modeller.',
-        projects: [
-            { label: 'Mangala AI: AlphaZero ve PPO', href: GH + 'reinforcement-Learning-Mangala' },
-            { label: 'Dönüşüm Optimizasyonu (Multi-Armed Bandit)', href: GH + 'conversion-optimizer' },
-            { label: 'Promo-Pulse: Kampanya Uplift Analizi', href: GH + 'Promo-Pulse-Uplift' },
-            { label: 'Home Credit Kredi Riski Analizi', href: GH + 'home-credit-analiz' },
-            { label: 'ML Destekli Görsel Bileşen Editörü', href: GH + 'react-visual-editor-ml-project' },
-            { label: 'TEKNOFEST Mutasyon Tahmini' },
-            { label: 'Data League Dezenformasyon Tespiti' },
-        ],
-    },
-    {
-        name: 'Görüntü işleme',
-        desc: 'Belgeleri ve görüntüleri okuyup dilini tespit eden, metne dönüştüren sistemler.',
-        projects: [
-            { label: 'Çok Dilli Belge OCR ve Dil Tespiti' },
-            { label: 'Gazete Arşivi VLM OCR' },
-        ],
-    },
-];
+// Başlık ve alt başlık. Açıklama 98 harf: her ekran boyunda aynı satır sayısını tutar
+export const TITLE: [string, string] = ["Hello, I'm Talha Kaya", 'Turning data into smart solutions.'];
+export const INTRO = 'Data scientist and ML engineer building the data platforms, agents and models companies use daily.';
 
-// Deneyimlerim yol haritası: soldan sağa, eskiden bugüne
-export const ROADMAP: { label: string; org: string; role: string; when: string; text: string; current?: boolean; next?: boolean }[] = [
+// Deneyimler: soldan sağa, eskiden bugüne. current: şu anki iş, sayfa onunla açılır
+export const ROADMAP: { name: string; org: string; role: string; when: string; text: string; current?: boolean; next?: boolean }[] = [
     {
-        label: 'Arvasis',
+        name: 'Arvasis',
         org: 'Arvasis Yazılım Danışmanlık',
-        role: 'Makine Öğrenmesi Stajyeri',
+        role: 'Machine Learning Intern',
         when: '2025',
-        text: "Görüntü işleme ve nesne tespiti alanlarında çalıştım. 65 farklı dil için kelime seviyesinde dil tespiti yapabilen bir model geliştirdim. Standart Tesseract'ın yetersiz kaldığı çok dilli belgelerde YOLOv11 ile metin tespiti uygulayarak doğruluk oranını %40'tan %85'in üzerine çıkardım; gürültü temizleme, perspektif düzeltme ve veri çoğaltma gibi ön işleme adımlarını uyguladım.",
+        text: 'I worked on image processing and object detection. I built a model that detects the language of each word across 65 languages. On multilingual documents where standard Tesseract fell short, I used YOLOv11 for text detection and raised accuracy from 40% to over 85%, with denoising, perspective correction and data augmentation in preprocessing.',
     },
     {
-        label: 'Dijital Varlıklar',
+        name: 'Dijital Varlıklar',
         org: 'Dijital Varlıklar A.Ş.',
-        role: 'Yazılım Mühendisi Stajyeri',
+        role: 'Software Engineering Intern',
         when: '2026',
-        text: "Türkiye Gazetesi'nin dijital arşivi için VLM tabanlı OCR modelleriyle çalıştım. Kurumsal bir yazılım için native RAG yapısı kurdum; PDF ve web verisini otomatik çıkarma, temizleme ve anlamlı parçalara bölme için bir veri işleme hattı geliştirdim. BGE-M3 ve Qdrant ile 400'den fazla doküman parçasını semantik aramaya hazır hale getirdim, iki katmanlı bir mükerrer tespit algoritmasıyla veri kalitesini artırdım.",
+        text: 'I worked with VLM based OCR models for the digital archive of Türkiye Gazetesi. I built a native RAG setup for an enterprise product, with a pipeline that extracts, cleans and chunks PDF and web data. With BGE-M3 and Qdrant I made more than 400 document chunks ready for semantic search, and raised data quality with a two layer duplicate detection algorithm.',
     },
     {
-        label: 'İhlas Holding',
+        name: 'İhlas Holding',
         org: 'İhlas Holding A.Ş.',
-        role: 'Yapay Zekâ ve Veri Mühendisliği',
-        when: '2026, devam ediyor',
-        text: "Holdingin uçtan uca veri, yetki ve yapay zekâ platformunu kuruyorum. İştiraklerin verisini katmanlı bir lakehouse'ta topladım; satır, kolon ve belge düzeyinde merkezî yetkilendirmeyi kurdum. Üstüne, kullanıcının kendi yetkisiyle çalışan; MCP araçları, RAG ve A2A agent'larından oluşan kurumsal yapay zekâ katmanını geliştirdim.",
+        role: 'AI and Data Engineering',
+        when: '2026, ongoing',
+        text: "I am building the holding's end to end data, access and AI platform. I brought the subsidiaries' data into a layered lakehouse and set up central authorization at row, column and document level. On top of it I built the enterprise AI layer of MCP tools, RAG and A2A agents that works with each user's own permissions.",
         current: true,
     },
     {
-        label: 'Sıradaki',
-        org: 'Sıradaki durak',
-        role: 'Yeni projeler',
-        when: 'Yakında',
-        text: 'Yeni projelere ve iş birliklerine açığım. Veriyle ilgili çözmek istediğin bir problem varsa birlikte bakalım.',
+        name: 'Next',
+        org: 'Next',
+        role: 'New projects',
+        when: 'Soon',
+        text: "I am open to new projects and collaborations. If you have a data problem you want to solve, let's look at it together.",
         next: true,
     },
-];
-
-// Ana başlık (Notion'daki gibi kısa, en az iki satır, alta doğru uzayan
-// piramit); tanıtım cümlesi altındaki açıklamada
-export const HEADLINE = 'I turn raw data into intelligent AI solutions.';
-
-// Kartın altındaki logo duvarı: katıldığım yarışmalar (Notion'daki müşteri logoları gibi)
-export const HOME_COMPETITIONS = [
-    { name: 'TEKNOFEST', rank: 'Finalist', medal: 'gold', logo: '/icons/comp/teknofest.png', desc: 'Sağlıkta Yapay Zeka kategorisinde DNA mutasyonlarını sınıflandıran modellerimizle 0.93 ile 0.97 arası AUPRC aldık ve finale kaldık.' },
-    { name: 'Data League', rank: 'Türkiye 2.', medal: 'silver', logo: '/icons/comp/dataleague.png', desc: 'Sosyal medyadaki koordineli dezenformasyonu etiketsiz veriyle tespit eden sistemimizle 5 milyondan fazla postu analiz ettik.' },
-    { name: 'GFAST', rank: 'Finalist, son 10', logo: '/icons/comp/gfast.png', desc: 'Kestirimci bakım projemizle final etabına kalan son 10 takım arasına girdik ve projeyi gerçek sanayi ortaklarına sunduk.' },
-    { name: 'HSD Ideathon', rank: 'İkincilik', medal: 'silver', logo: '/icons/comp/hsd.png', desc: 'Afet koordinasyonu üzerine geliştirdiğimiz fikirle ikinci olduk.' },
-    { name: 'TÜBİTAK 2209-A', rank: 'Reddedildi', logo: '/icons/comp/tubitak-belge.svg', desc: "Federe öğrenme projemizi TÜBİTAK 2209-A'ya sunduk; özgün bulunmadığı gerekçesiyle reddedildi." },
-    { name: 'TÜBİTAK 2209-B', rank: 'Değerlendirme aşamasında', logo: '/icons/comp/tubitak-belge.svg', desc: 'Kumaştaki hataları kamerayla bulan görüntü işleme projemizi sunduk, değerlendirme aşamasında.' },
-    { name: 'Kaggle', rank: 'Aktif', logo: '/icons/comp/kaggle.png', desc: 'Veri bilimi yarışmalarına düzenli olarak katılıp her yarışmada yeni bir şey öğreniyorum.' },
-    { name: 'BTK Hackathon', rank: 'Katılım', logo: '/icons/comp/btk.svg', desc: "BTK Akademi 2026 Hackathon'unda AjanPazar ve FitAI projesiyle takım olarak yer aldık." },
 ];

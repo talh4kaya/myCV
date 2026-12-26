@@ -48,8 +48,8 @@ const ThemeToggle = () => {
             type="button"
             className="theme-toggle"
             onClick={() => choose(next)}
-            aria-label={next === 'light' ? 'Açık temaya geç' : 'Koyu temaya geç'}
-            title={next === 'light' ? 'Açık tema' : 'Koyu tema'}
+            aria-label={next === 'light' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={next === 'light' ? 'Light theme' : 'Dark theme'}
         >
             {theme === 'dark' ? (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

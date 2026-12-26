@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getVisitorCount } from '../../services/firebase';
+import { LINKS } from '../../data/portfolio';
 
 const formatTRT = () => {
     const now = new Date(Date.now() + 3 * 60 * 60 * 1000);
@@ -41,7 +42,7 @@ const SiteFooter = () => {
                     <img src="/me.png" alt="" className="logo-img footer-logo" />
                     Talha Kaya
                 </p>
-                <p className="footer-quote">“Geçmiş veridir, gelecek ise fırsat ve ihtimal.”</p>
+                <p className="footer-quote">“The past is data, the future is opportunity and possibility.”</p>
             </div>
             <div className="footer-time-block">
                 <p className="footer-time">TRT <span>{clock}</span></p>
@@ -49,22 +50,14 @@ const SiteFooter = () => {
                 {visitors !== null && (
                     <p className="footer-sub">
                         <span className="visitor-dot"></span>
-                        {visitors} ziyaretçi
+                        {visitors} visitors
                     </p>
                 )}
             </div>
             <div className="footer-links">
-                <p><a href="mailto:talh4kaya@gmail.com">talh4kaya@gmail.com</a></p>
-                <p>
-                    <a href="https://www.linkedin.com/in/talha-kaya-aa5255340" target="_blank" rel="noopener noreferrer">
-                        linkedin.com/in/talha-kaya
-                    </a>
-                </p>
-                <p>
-                    <a href="https://github.com/talh4kaya" target="_blank" rel="noopener noreferrer">
-                        github.com/talh4kaya
-                    </a>
-                </p>
+                <p><a href={`mailto:${LINKS.email}`}>{LINKS.email}</a></p>
+                <p><a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+                <p><a href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a></p>
             </div>
         </footer>
     );

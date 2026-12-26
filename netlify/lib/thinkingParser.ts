@@ -33,12 +33,14 @@ export class ThinkingParser {
       this.buffer = this.buffer.slice(newline + 1);
       if (!line) continue;
 
-      if (line === "---") {
+      // bazı modeller ayırıcıyı da "> ---" diye yazıyor
+      if (/^>?\s*-{3,}$/.test(line)) {
         this.toAnswer(events);
         break;
       }
 
-      if (line.startsWith(">") && this.steps < MAX_STEPS) {
+      if (line.startsWith(">")) {
+        if (this.steps >= MAX_STEPS) continue;   // fazlası gösterilmez, cevaba da karışmaz
         const body = line.replace(/^>\s*/, "");
         const out = body.startsWith("~");
         const text = body.replace(/^~\s*/, "").trim().replace(/\.+$/, "");

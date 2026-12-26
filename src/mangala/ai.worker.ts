@@ -44,7 +44,7 @@ const reportProgress = () => {
 
 const download = async (i: number): Promise<Uint8Array> => {
     const res = await fetch(BASE + FILES[i].name);
-    if (!res.ok || !res.body) throw new Error(`${FILES[i].name} indirilemedi (${res.status})`);
+    if (!res.ok || !res.body) throw new Error(`${FILES[i].name} could not be downloaded (${res.status})`);
     const reader = res.body.getReader();
     const parts: Uint8Array[] = [];
     let n = 0;

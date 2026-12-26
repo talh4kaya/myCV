@@ -70,11 +70,11 @@ export const readAttachment = async (file: File): Promise<ChatAttachment | Attac
 };
 
 export const ATTACH_ERROR_TEXT: Record<AttachError, string> = {
-    type: 'Bu dosya türü desteklenmiyor. Görsel, PDF veya metin dosyası ekleyebilirsin.',
-    size: 'Dosya çok büyük, en fazla 3 MB olabilir.',
-    read: 'Dosya okunamadı, başka bir dosya dene.',
-    count: 'En fazla 4 dosya ekleyebilirsin.',
-    total: 'Dosyaların toplamı çok büyük, en fazla 4 MB olabilir.',
+    type: 'This file type is not supported. You can add an image, a PDF or a text file.',
+    size: 'The file is too large. The limit is 3 MB.',
+    read: 'The file could not be read. Try another one.',
+    count: 'You can add up to 4 files.',
+    total: 'The files are too large together. The limit is 4 MB.',
 };
 
 // base64 uzunluğundan yaklaşık dosya boyutu

@@ -1,0 +1,85 @@
+/* ══ makapaka sohbeti (AskChat): soru çubuğu ve üstündeki cevap penceresi ══
+   Kartta da yüzen pencerede de (floatingChat.css) aynı. */
+:is(.lp, .lp-chat) { --lp-ease: cubic-bezier(.22, .8, .2, 1); }
+.lp { overflow-x: clip; }
+
+/* çubuk dört sütun eninde; 56 = 10 + 36 (düğme) + 10 */
+.lp-ask {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  width: max(400px, calc((100cqw + var(--gut)) / 3 - var(--gut))); max-width: calc(100cqw - 32px); height: 56px; padding: 0 10px 0 12px;
+  border-radius: 16px; background: var(--w-bg); color: var(--w-ink);
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), 0 8px 32px rgba(40, 70, 110, .12); transition: box-shadow .3s var(--lp-ease);
+}
+/* yazarken: 1px yarı saydam beyaz çizgi, gölge bir tık derin */
+.lp-ask:focus-within { box-shadow: 0 0 0 1px rgba(255, 255, 255, .55), 0 10px 36px rgba(40, 70, 110, .17); }
+/* yüz grubun üst köşesine bağlıdır: pencere uzadıkça kendiliğinden başlığa çıkar */
+.lp-ask-mk { position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; pointer-events: none; transition: top var(--soft), left var(--soft), width var(--soft), height var(--soft); }
+.is-open .lp-ask-mk { top: 11px; left: 16px; width: 26px; height: 26px; }
+button.lp-ask-mk { z-index: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; }
+button.lp-ask-mk::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }   /* dokunma alanı 44 */
+button.lp-ask-mk svg { display: block; width: 100%; height: 100%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+button.lp-ask-mk:hover svg { transform: scale(1.12); }
+.lp-plus { flex: none; width: 32px; height: 32px; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
+.is-open .lp-plus { opacity: 1; transform: none; transition: opacity .35s .3s, transform .35s .3s var(--lp-ease); }
+.lp-ask .lp-plus button { width: 32px; height: 32px; background: var(--w-soft); color: var(--w-ink); }
+.lp-ask .lp-plus button:hover { background: var(--w-softer); }
+.lp-ask .lp-plus button:disabled { opacity: .4; cursor: default; }
+.lp-ask input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: inherit; line-height: 1; letter-spacing: -0.011em; }
+.lp-ask input::placeholder { color: var(--w-dim); opacity: 1; }
+.lp-ask button { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--w-btn); color: var(--w-btn-ink); line-height: 1; cursor: pointer; transition: background .15s, transform .12s var(--lp-ease); }
+.lp-ask button:hover { background: var(--w-btn-on); }
+.lp-ask button:active { transform: scale(.95); }
+
+/* cevap penceresi: çubuğun üstünde, aynı ende. Boyu içeriğiyle uzar (AskChat
+   yazar), kart içinde sığmazsa kendi içinde kayar. Renkler --w-*: kartta her
+   temada beyaz, yüzen pencerede koyu temada koyu (floatingChat.css). Gölge
+   gruba verilir ki pencere, boyun ve çubuk tek parça görünsün */
+.lp-chat { position: relative; --w-bg: #fff; --w-ink: #131316; --w-body: #3f3f46; --w-dim: #6d6d73; --w-soft: #f1f1ef; --w-softer: #e5e5e1; --w-btn: #18181b; --w-btn-ink: #fafafa; --w-btn-on: #3a3a3f; --w-err: #b42318;
+  --bar: 48px; --files: 48px; --soft: .6s cubic-bezier(.3, .7, .1, 1); color: var(--w-ink); transition: filter var(--soft); }
+.lp-chat.is-open { filter: drop-shadow(0 12px 22px rgba(40, 70, 110, .16)); }
+.lp-chat.is-open .lp-ask { box-shadow: none; }
+/* açılış gösterisi (useDemo): pencere baştan sona aynı boyda, sohbetin normal açıldığı yerde */
+.lp-chat { --big: 300px; }
+.lp-answer {
+  --chat-text: var(--w-ink); --chat-body: var(--w-body); --chat-muted: var(--w-dim); --chat-faint: var(--w-dim); --chat-accent: var(--w-btn);
+  display: flex; flex-direction: column; width: 0; min-width: 100%; max-height: min(480px, 100cqh - 56px - 22px - 64px); overflow: hidden;
+  border-radius: 20px; background: var(--w-bg); opacity: 0; transition: height var(--soft), opacity .4s;
+}
+.is-open .lp-answer { opacity: 1; }
+.lp-answer-bar { flex: none; display: flex; align-items: center; gap: 2px; height: var(--bar); padding: 0 10px 0 50px; }
+.lp-answer-bar span { flex: 1; font-size: var(--t-sm); font-weight: 600; }
+.lp-answer-bar button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--w-dim); cursor: pointer; transition: background .15s, color .15s; }
+.lp-answer-bar button:hover { background: var(--w-soft); color: var(--w-ink); }
+.lp-answer-bar button:focus-visible, .lp-answer-scroll:focus-visible { outline: 2px solid var(--w-ink); outline-offset: -2px; }
+.lp-answer-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--w-softer) transparent; mask-image: linear-gradient(transparent, #000 12px); }
+.lp-answer-in { display: flex; flex-direction: column; gap: 14px; padding: 12px 20px 22px; }
+@media (pointer: fine) { .lp-answer-scroll { scrollbar-gutter: stable; } .lp-answer-in { padding-right: 10px; } }   /* çubuğun yeri ayrılı, iki yanda boşluk eşit */
+.lp-answer-in > * { animation: lp-soft .5s var(--lp-ease) both; }
+/* soru sağda gri kutuda, cevap solda düz yazı */
+.lp-q { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 82%; }
+.lp-q p { padding: 8px 14px; border-radius: 16px; background: var(--w-soft); }
+.lp-answer :is(.lp-q, .lp-a) p { margin: 0; color: inherit; font-size: var(--t-md); line-height: 1.55; letter-spacing: -0.011em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lp-files { flex: none; display: flex; align-items: center; gap: 6px; height: var(--files); padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; }
+.lp-answer .lp-files p { margin: 0; flex: none; color: var(--w-err); font-size: var(--t-xs); }
+.lp-file { flex: none; display: inline-flex; align-items: center; gap: 7px; max-width: 200px; height: 34px; padding: 0 10px 0 8px; border-radius: 9px; background: var(--w-soft); font-size: var(--t-xs); }
+.lp-file > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-file > :is(svg, img) { flex: none; }
+.lp-file img { width: 22px; height: 22px; border-radius: 5px; object-fit: cover; }
+.lp-file button { display: grid; place-items: center; width: 24px; height: 24px; margin-right: -6px; border: 0; border-radius: 6px; background: none; color: var(--w-dim); cursor: pointer; }
+.lp-file button:hover { background: var(--w-softer); color: var(--w-ink); }
+.lp-q .lp-file { max-width: 100%; }
+.lp-neck { display: block; width: 112px; height: 0; margin: 0 auto; fill: var(--w-bg); opacity: 0; transition: height var(--soft), opacity .3s; }
+.is-open .lp-neck { height: 24px; margin-block: -1px; opacity: 1; }   /* 1px biner, arada çizgi kalmaz */
+@keyframes lp-soft { from { opacity: 0; transform: translateY(8px); } }
+
+.lp :is(a, button):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 5px; }
+.lp .lp-ask button:focus-visible { border-radius: 50%; }
+.lp-chat button:focus-visible { outline: 2px solid var(--w-ink); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .lp-ask { width: calc(100cqw - 24px); max-width: none; gap: 8px; }
+  .lp-answer { max-height: calc(100cqh - 56px - 22px - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.lp, .lp-chat) * { transition: none !important; }
+  .lp-answer-in > * { animation: none; }
+}

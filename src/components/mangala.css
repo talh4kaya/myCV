@@ -1,0 +1,92 @@
+/* Mangala oyunu (MangalaGame.tsx). Tahta sayfanın kartlarıyla aynı düz zeminde: solda
+   makapakanın hazinesi, ortada iki sıra kuyu, sağda senin hazinen. Renk yok: senin
+   taşların koyu, onunkiler gri. Renkler ve yazı boyları pages.css'ten (--ab-*). */
+.mg { margin: 64px var(--edge) 0; animation: ab-card .9s var(--ab-ease) 1.7s both; }
+.mg.is-loading { height: 560px; background: var(--ab-card); }
+.mg-board { position: relative; padding: 40px 24px; background: var(--ab-card); }
+.mg-inner {
+  --mg-well: color-mix(in srgb, var(--ab-ink) 7%, var(--ab-card));
+  --mg-gap: 16px;
+  display: grid;
+  grid-template-columns: 1fr 6fr 1fr;
+  gap: var(--mg-gap);
+  max-width: 1160px;
+  margin-inline: auto;
+  transition: opacity .3s ease;
+}
+.mg-board.is-idle .mg-inner { opacity: .4; }
+.mg-board.is-idle :is(.mg-stones, .mg-count) { opacity: 0; }   /* ayarların arkasında taş ve sayı kalmasın */
+.mg-rows { display: grid; gap: var(--mg-gap); }
+.mg-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--mg-gap); }
+/* sayı kuyunun dışında, oyuncunun kendi tarafında: makapakanınki üstte, seninki altta */
+.mg-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.mg-row:first-child .mg-cell { flex-direction: column-reverse; }
+.mg-count { color: var(--ab-date); font-size: .8125rem; line-height: 18px; font-variant-numeric: tabular-nums; }
+
+.mg-pit, .mg-store {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--mg-well);
+  color: var(--ab-ink);
+  font: inherit;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+.mg-pit { width: 100%; aspect-ratio: 1; padding: 0; border-radius: 50%; }
+.mg-pit.is-playable { cursor: pointer; }
+.mg-pit.is-playable:hover { background: color-mix(in srgb, var(--ab-ink) 16%, var(--ab-card)); }
+.mg-pit.is-playable:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 3px; }
+.mg-pit.is-last, .mg-store.is-last { box-shadow: inset 0 0 0 1.5px var(--ab-ink); }
+.mg-pit.is-captured { background: color-mix(in srgb, var(--ab-ink) 22%, var(--ab-card)); }
+.mg-store { flex-direction: column; justify-content: space-between; padding: 24px 8px; border-radius: 999px; }
+.mg-store-label { color: var(--ab-date); font-size: .8125rem; line-height: 18px; }
+.mg-store-count { font: 400 2rem/1.1 var(--font-display); letter-spacing: -0.0114em; font-variant-numeric: tabular-nums; }
+
+.mg-stones { --s: 12px; --g: 5px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: var(--g); width: calc(var(--per) * (var(--s) + var(--g))); }
+.mg-stones i { width: var(--s); height: var(--s); border-radius: 50%; background: var(--ab-date); }
+.is-mine .mg-stones i { background: var(--ab-ink); }
+
+/* oyun ayarları: Projeler'deki süzgecin düğmeleri */
+.mg-setup { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.mg-seg { display: flex; gap: 4px; }
+.mg-seg button, .mg-new, .mg-start {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ab-date);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 26px;
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.mg-seg button { position: relative; }
+.mg-seg button::after { content: ''; position: absolute; inset: -6px -2px; }   /* dokunma alanı */
+.mg-seg button:hover, .mg-new:hover { color: var(--ab-ink); }
+.mg-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--ab-ink) 12%, var(--ab-card)); color: var(--ab-ink); }
+.mg-start { height: 40px; margin-top: 20px; padding: 0 24px; border-radius: 16px; background: var(--ab-ink); color: var(--bg); font-variant-numeric: tabular-nums; }
+.mg-start:disabled { opacity: .5; cursor: progress; }
+.mg :is(.mg-seg button, .mg-new, .mg-start):focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }
+
+/* iki satırlık yer hep ayrılı, yazı değişince sayfa oynamaz */
+.mg-status { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; min-height: 52px; margin-top: 16px; color: var(--ab-ink); }
+.mg-dim { color: var(--ab-date); }
+.mg-new { flex: none; margin: -3px -10px 0 0; color: var(--ab-ink); }
+
+/* telefon: hazineler tahtanın üstüne ve altına iner, kuyular tam genişlik */
+@media (max-width: 760px) {
+  .mg { margin-top: 40px; }
+  .mg.is-loading { height: 380px; }
+  .mg-board { padding: 16px; }
+  .mg-inner { --mg-gap: 8px; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mg-store { flex-direction: row; padding: 8px 20px; }
+  .mg-store .mg-stones { display: none; }
+  .mg-store-count { font-size: 1.5rem; }
+  .mg-stones { --s: 7px; --g: 2px; }
+  .mg-status { min-height: 78px; }
+}
+@media (prefers-reduced-motion: reduce) { .mg { animation: none; } }

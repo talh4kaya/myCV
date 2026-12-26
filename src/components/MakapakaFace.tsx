@@ -1,5 +1,5 @@
 /* makapaka'nın yüzü: beyaz yuvarlak, gri çerçeve; içinde iki yuvarlak göz
-   ve aralarında L biçimli ağız. Ana sayfadaki sohbet kartı ve "makapakaya
+   ve aralarında L biçimli ağız. Sohbet kartı ve "makapakaya
    sor" butonu bu tek çizimi kullanır. */
 
 type Props = { className?: string; ring?: string };

@@ -1,0 +1,46 @@
+/* ══ Sitenin ortak kabuğu: ölçüler, kenarlar, üst menü, footer ══
+   Bütün sayfalar buradan okur; index.css'ten sonra yüklenir.
+   Zemin ve yazı renkleri burada YOK, onlar index.css'teki --bg, --text... */
+/* ── ölçü sistemi ──
+   Kaynak: anthropic.com'un beş ekran genişliğinde ölçülen değerleri.
+   Yazı boyları en altta, "yazı ölçeği" başlığında.
+   Boşluk birimi 8; büyük boşluklar telefon, tablet, bilgisayarda 1 : 1.5 : 2. */
+:root {
+  --nav-h: 56px;
+  --gut: 16px;
+  --edge: 16px;
+
+  /* yazı ölçeği: telefon → bilgisayar */
+  --t-xs: .8125rem;                                          /* 13 */
+  --t-sm: .9375rem;                                          /* 15 */
+  --t-md: clamp(1rem, .984rem + .066vw, 1.0625rem);          /* 16 → 17 */        /* 28 → 37 */
+  --font-display: 'Inter', sans-serif;
+}
+
+@media (min-width: 761px) { :root { --edge: 48px; } }
+@media (min-width: 1101px) {
+  /* içerik 1920'de durur, daha geniş ekranda kenarlar büyür */
+  :root { --edge: max(80px, calc((100vw - 1920px) / 2 + 80px)); }
+}
+
+section[id] { scroll-margin-top: calc(var(--nav-h) + 24px); }
+
+/* ── footer: yazıları her zaman Inter, kenarları menüyle aynı ── */
+:root .site-footer {
+  padding-inline: var(--edge);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ══ yazı ölçeği ══
+   Aynı işi yapan yazı, hangi sayfada olursa olsun aynı boy ve aynı kalınlıkta.
+     2xl 28 → 37  600   proje sayfasının adı
+     md  16 → 17  400   okunan paragraf; 600 ise küçük başlık
+     sm  15       400   açıklama ve listeler; 500 ise bağlantı, düğme
+     xs  13       500   menü, künye, footer
+   Ana sayfa, Projeler ve Yarışmalar'ın kendi ölçeği pages.css'te (.ab-xl, .ab-md).
+   html:root, index.css'teki eski boyları geçer. */
+html:root :is(.lp-ask, .contact-form) :is(input, textarea) { font-size: max(1rem, var(--t-md)); font-weight: 400; }
+html:root :is(.lp-ask button, .contact-form .btn) { font-size: var(--t-sm); font-weight: 500; }
+html:root .site-footer, html:root .site-footer :is(p, a, span) { font-size: var(--t-xs); }
+html:root .site-footer .footer-quote { font-size: var(--t-md); }
+

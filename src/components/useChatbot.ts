@@ -34,9 +34,9 @@ type ChatbotContextValue = {
     sendMessage: (text: string, attachments?: ChatAttachment[]) => Promise<void>;
     // yazılmakta olan cevabı durdurur
     stop: () => void;
-    isFullscreenOpen: boolean;
-    openFullscreen: () => void;
-    closeFullscreen: () => void;
+    isChatOpen: boolean;
+    openChat: () => void;
+    closeChat: () => void;
 };
 
 export const ChatbotContext = createContext<ChatbotContextValue | undefined>(undefined);

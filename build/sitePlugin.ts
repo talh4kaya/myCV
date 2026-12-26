@@ -10,14 +10,14 @@ import {
     SITE_URL,
     type PageMeta,
 } from '../src/seo/meta';
-import { portfolioData } from '../src/data/portfolio';
+import { OLD_PROJECT_URLS } from '../src/data/portfolio';
 import { securityHeaders } from './securityHeaders';
 import { buildAgentDocs, buildLlmsFullTxt, buildLlmsTxt, mdPathFor, mdToHtml } from './agentDocs';
 
 // Build bittikten sonra çalışır ve SPA'yı arama motorları / sosyal medya
 // önizlemeleri için hazırlar:
 //  - Her rota için kendi <title>, description, canonical, Open Graph ve
-//    JSON-LD'si olan ayrı bir HTML dosyası (dist/blog/<id>.html gibi).
+//    JSON-LD'si olan ayrı bir HTML dosyası (dist/projeler/<id>.html gibi).
 //    Klasör/index.html değil düz .html: Netlify klasörleri sonuna "/" eklenmiş
 //    adrese 301 ile yönlendiriyor, bu da canonical adresle çelişiyordu.
 //  - 404.html (gerçek 404 durum kodu + noindex; "soft 404" olmasın)
@@ -53,7 +53,7 @@ export const renderHead = (meta: PageMeta) => {
         `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
         `<meta property="og:image" content="${image}" />`,
         `<meta property="og:image:alt" content="${escapeHtml(meta.imageAlt ?? SITE_NAME)}" />`,
-        `<meta property="og:locale" content="tr_TR" />`,
+        `<meta property="og:locale" content="en_US" />`,
         `<meta property="og:site_name" content="${SITE_NAME}" />`,
         `<meta name="twitter:card" content="summary" />`,
         `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
@@ -98,15 +98,16 @@ const buildRedirects = (pages: PageMeta[]) => {
         .filter((p) => p.path !== '/')
         .map((p) => `${p.path}  ${p.path}.html  200`);
     // Proje detay sayfaları kaldırıldı; eski adresler GitHub deposuna (yoksa
-    // ana sayfadaki projelere) kalıcı olarak yönlenir, paylaşılmış linkler kırılmaz.
-    const legacyProjects = portfolioData.projects.map(
-        (p) => `/project/${p.id}  ${'github' in p && p.github ? p.github : '/#all-projects'}  301`,
-    );
+    // projeler sayfasına) kalıcı olarak yönlenir, paylaşılmış linkler kırılmaz.
+    const legacyProjects = Object.entries(OLD_PROJECT_URLS).map(([id, to]) => `/project/${id}  ${to}  301`);
     return [
         '# Bu dosya build/sitePlugin.ts tarafından üretilir — elle düzenleme.',
         ...rewrites,
         '',
         ...legacyProjects,
+        // blog kaldırıldı; paylaşılmış eski yazı adresleri ana sayfaya gider
+        '/blog  /  301',
+        '/blog/*  /  301',
         '',
         '# Bilinmeyen adresler gerçek 404 döner (SPA yine yüklenir, noindex ile).',
         '/*  /404.html  404',
@@ -164,7 +165,7 @@ export const sitePlugin = (): Plugin => {
                 // ajanlar için gizli kopya: CSS ile görünmez (.agent-copy),
                 // React açılınca #root'un içeriği zaten sayfanın kendisiyle değişir
                 const copy = doc
-                    ? `<div id="root"><div class="agent-copy" data-nosnippet>\n<p>Bu sayfanın yapay zeka ajanları için düz metin hali: <a href="${mdPath}">${mdPath}</a>. Bütün site tek dosyada: <a href="/llms-full.txt">/llms-full.txt</a></p>\n${mdToHtml(doc.md)}\n</div></div>`
+                    ? `<div id="root"><div class="agent-copy" data-nosnippet>\n<p>Plain text of this page for AI agents: <a href="${mdPath}">${mdPath}</a>. The whole site in one file: <a href="/llms-full.txt">/llms-full.txt</a></p>\n${mdToHtml(doc.md)}\n</div></div>`
                     : ROOT_DIV;
                 const html = template.replace(SEO_BLOCK, renderHead(page) + alternate).replace(ROOT_DIV, copy);
                 const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;

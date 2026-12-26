@@ -80,6 +80,7 @@ export const saveContactMessage = async (data: ContactMessage): Promise<boolean>
 /**
  * Atomic visitor counter via Firestore.
  * - Sadece session başına 1 kez increment yapar (sessionStorage flag ile)
+ * - Geliştirme ortamında (localhost) saymaz: sayaç canlı siteyle ortak
  * - Firebase blokluysa veya hata varsa null döner — UI hide eder
  */
 export const getVisitorCount = async (): Promise<number | null> => {
@@ -87,7 +88,7 @@ export const getVisitorCount = async (): Promise<number | null> => {
     if (!db) return null;
 
     const SESSION_KEY = "visit_counted";
-    const shouldIncrement = !sessionStorage.getItem(SESSION_KEY);
+    const shouldIncrement = !import.meta.env.DEV && !sessionStorage.getItem(SESSION_KEY);
 
     try {
         const { doc, getDoc, setDoc, increment } = await import("firebase/firestore");

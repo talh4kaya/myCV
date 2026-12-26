@@ -1,12 +1,11 @@
 import { absoluteUrl, getAllPages, truncate, type PageMeta } from '../src/seo/meta';
-import { readings, type BlogBlock, type Reading } from '../src/data/readings';
-import { PROJECTS, type ProjectEntry } from '../src/data/projectIndex';
+import { PROJECTS, type Project } from '../src/data/projects';
+import { PROJECT_PAGES } from '../src/data/projectPages';
 import { COMP_KINDS, COMPETITIONS } from '../src/data/competitions';
-import { AREAS } from '../src/data/areas';
-import { MAPS, type MapItem } from '../src/data/maps';
-import { archFor } from '../src/data/architecture';
-import { HEADLINE, HOME_COMPETITIONS, ROADMAP, SPECIALTIES } from '../src/data/home';
-import { portfolioData } from '../src/data/portfolio';
+import { FIELDS, fieldOf } from '../src/data/fields';
+import { INTRO as INTRO_LINE, ROADMAP, TITLE } from '../src/data/home';
+import { PROJECT_TILES } from '../src/data/projectTiles';
+import { LINKS } from '../src/data/portfolio';
 
 /* Yapay zeka ajanları için sitenin düz metin hali.
    Site tarayıcıda React ile çiziliyor; HTML'i JavaScript çalıştırmadan okuyan
@@ -20,7 +19,6 @@ import { portfolioData } from '../src/data/portfolio';
        React açılınca yerine sayfanın kendisi çiziliyor (ziyaretçi görmez)
    Kişisel iletişim bilgisi (e-posta, telefon) bu dosyalara yazılmaz. */
 
-const LINKS = portfolioData.links;
 const SOCIAL = [
     { label: 'GitHub', url: LINKS.github },
     { label: 'LinkedIn', url: LINKS.linkedin },
@@ -31,79 +29,7 @@ const SOCIAL = [
 export const mdPathFor = (pagePath: string) => (pagePath === '/' ? '/index.md' : `${pagePath}.md`);
 const mdUrl = (pagePath: string) => absoluteUrl(mdPathFor(pagePath));
 
-// sayfa açıklamalarındaki "Talha Kaya — ..." girişi başlıkla tekrar etmesin
-const siteSummary = (d: string) => d.replace(/^Talha Kaya\s*[—–]\s*/, '');
-const areaName = (id: string) => AREAS.find((a) => a.id === id)?.name ?? id;
-const noDot = (s: string) => s.replace(/[.:]\s*$/, '');
-
-/* ── Blog blokları → Markdown ───────────────────────────────────── */
-
 const bullets = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
-const numbered = (items: string[]) => items.map((i, n) => `${n + 1}. ${i}`).join('\n');
-const cell = (s: string) => s.replace(/\|/g, '\\|');
-
-const blockToMd = (b: BlogBlock): string => {
-    switch (b.type) {
-        case 'p': {
-            if (!b.link) return b.text;
-            const url = absoluteUrl(`/blog/${b.link.blogId}`);
-            return b.text.includes(b.link.anchor)
-                ? b.text.replace(b.link.anchor, `[${b.link.anchor}](${url})`)
-                : `${b.text} ([${b.link.anchor}](${url}))`;
-        }
-        case 'h2': return `## ${b.text}`;
-        case 'h3': return `### ${b.text}`;
-        case 'list': return bullets(b.items);
-        case 'problems': return bullets(b.items);
-        case 'ordered': return numbered(b.items);
-        case 'quote': return `> ${b.text}`;
-        case 'callout': return `> ${b.label ? `**${noDot(b.label)}:** ` : ''}${b.text}`;
-        case 'pre': return '```\n' + b.text + '\n```';
-        case 'architecture': return `${bullets(b.pillars)}\n\nSonuç: ${b.result}`;
-        case 'formula': return [
-            '`' + b.equation + '`',
-            b.rows?.length ? bullets(b.rows.map((r) => `${r.label}: ${r.value}`)) : '',
-            b.note ?? '',
-        ].filter(Boolean).join('\n\n');
-        case 'timeline': return `${b.parent}\n\n${bullets(b.items.map((i) => `${i.time}: ${i.text}`))}`;
-        case 'scale': return `${b.question}\n\n${bullets(b.examples.map((e) => `${e.item}: ${e.score}`))}`;
-        case 'stats': return [
-            `| ${b.headers.map(cell).join(' | ')} |`,
-            '| --- | --- | --- |',
-            ...b.rows.map((r) => `| ${cell(r.label)} | ${cell(r.before)} | ${cell(r.after)} |`),
-            ...(b.notes?.length ? ['', bullets(b.notes)] : []),
-        ].join('\n');
-        case 'transform': return [
-            `${b.fromLabel}: ${b.fromItems.join(', ')}`,
-            `${b.toLabel}: ${b.toItem}`,
-            b.note ?? '',
-        ].filter(Boolean).join('\n\n');
-        case 'pipeline': return [
-            numbered(b.steps.map((s) => (s.sub ? `${s.label} (${s.sub})` : s.label))),
-            b.note ?? '',
-        ].filter(Boolean).join('\n\n');
-        case 'params': return [
-            b.trigger ?? '',
-            bullets(b.params.map((p) => `${p.symbol}, ${p.name}: ${p.desc}`)),
-            b.note ?? '',
-        ].filter(Boolean).join('\n\n');
-        case 'membar': return bullets(b.steps.map((s) => {
-            const bars = s.bars.map((x) => x.text).filter(Boolean).join(', ');
-            return `${s.label}: ${bars}${s.note ? ` (${s.note})` : ''}`;
-        }));
-        case 'flow': return numbered(b.steps.map((s) => (s.kind === 'step'
-            ? s.text
-            : `${s.question} Evet: ${s.yes}. Hayır: ${s.no}.`)));
-        case 'image': return `Görsel: ${b.alt}${b.caption ? `. ${b.caption}` : ''}`;
-        case 'treemap': return `${b.root}\n\n${b.children.map((c) => [
-            `- ${c.label}${c.detail ? `: ${c.detail}` : ''}`,
-            ...(c.sub ?? []).map((s) => `  - ${s.label}${s.detail ? `: ${s.detail}` : ''}`),
-        ].join('\n')).join('\n')}`;
-        default: return '';
-    }
-};
-
-const blocksToMd = (blocks: BlogBlock[]) => blocks.map(blockToMd).filter(Boolean).join('\n\n');
 
 /* ── Sayfalar ───────────────────────────────────────────────────── */
 
@@ -112,110 +38,71 @@ type AgentDoc = { path: string; title: string; md: string };
 const header = (title: string, pagePath: string, lead?: string) => [
     `# ${title}`,
     '',
-    `Sayfa: ${absoluteUrl(pagePath)}`,
+    `Page: ${absoluteUrl(pagePath)}`,
     ...(lead ? ['', `> ${lead}`] : []),
 ].join('\n');
 
 const homeDoc = (meta: PageMeta): AgentDoc => {
     const md = [
-        header('Talha Kaya', '/', siteSummary(meta.description)),
-        `${HEADLINE} Data Scientist ve Machine Learning Engineer.`,
-        `Bağlantılar: ${SOCIAL.map((s) => `[${s.label}](${s.url})`).join(', ')}. Özgeçmiş: [CV (PDF)](${absoluteUrl('/TalhaKayaCV.pdf')}).`,
-        '## Deneyimlerim',
+        header('Talha Kaya', '/', meta.description),
+        TITLE.join('. '),
+        INTRO_LINE,
+        `Links: ${SOCIAL.map((s) => `[${s.label}](${s.url})`).join(', ')}. Resume: [CV (PDF)](${absoluteUrl('/TalhaKayaCV.pdf')}).`,
+        '## Projects by field',
+        FIELDS.map((f) => `### ${f.name}\n\n${bullets(PROJECT_TILES.filter((p) => f.areas.includes(p.area)).map(({ tile }) => `[${tile.name}](${mdUrl(`/projeler/${tile.id}`)}) (${[tile.org, tile.note].filter(Boolean).join(', ')}): ${tile.text}`))}`).join('\n\n'),
+        `All projects: [Projects](${mdUrl('/projeler')}). Competitions: [Competitions](${mdUrl('/yarismalarim')}).`,
+        '## Experience',
         ROADMAP.filter((r) => !r.next).reverse().map((r) => `### ${r.org}\n\n${r.role} (${r.when})\n\n${r.text}`).join('\n\n'),
         ROADMAP.filter((r) => r.next).map((r) => r.text).join('\n\n'),
-        '## Katıldığım yarışmalar',
-        bullets(HOME_COMPETITIONS.map((c) => `**${c.name}** (${c.rank}): ${c.desc}`)),
-        `Ayrıntılar: [Yarışmalarım](${mdUrl('/yarismalarim')}).`,
-        '## Tüm projelerim',
-        SPECIALTIES.map((s) => `### ${s.name}\n\n${s.desc}\n\n${bullets(s.projects.map((p) => (p.href ? `[${p.label}](${p.href})` : p.label)))}`).join('\n\n'),
-        `Proje sayfaları: [Projeler](${mdUrl('/projeler')}).`,
-        '## İletişim',
-        `Ana sayfadaki iletişim formundan ya da [LinkedIn](${LINKS.linkedin}) üzerinden ulaşılabilir.`,
+        '## Contact',
+        `Use the contact form on the home page or [LinkedIn](${LINKS.linkedin}).`,
     ];
     return { path: '/', title: 'Talha Kaya', md: md.join('\n\n') };
 };
 
-const projectLine = (p: ProjectEntry) => [p.eyebrow.badge, p.eyebrow.sub].filter(Boolean).join(' · ');
+const projectLine = (p: Project) => `${fieldOf(p.area)}, ${p.org}, ${p.status}`;
 
 const projectsDoc = (meta: PageMeta): AgentDoc => {
     const items = PROJECTS.map((p) => [
         `## ${p.name}`,
-        `${areaName(p.area)}${projectLine(p) ? ` · ${projectLine(p)}` : ''}`,
-        p.summary,
-        `Ayrıntı: [${p.name}](${mdUrl(`/projeler/${p.id}`)})`,
+        projectLine(p),
+        PROJECT_PAGES[p.id].intro,
+        `Details: [${p.name}](${mdUrl(`/projeler/${p.id}`)})`,
     ].join('\n\n'));
-    return { path: meta.path, title: 'Projelerim', md: [header('Projelerim', meta.path, meta.description), ...items].join('\n\n') };
+    return { path: meta.path, title: 'Projects', md: [header('Projects', meta.path, meta.description), ...items].join('\n\n') };
 };
 
-const mapItems = (items: MapItem[]) => items.map((i) => (i.note ? `${i.node.name} (${i.note})` : i.node.name)).join(', ');
-
-const projectDoc = (p: ProjectEntry): AgentDoc => {
+const projectDoc = (p: Project): AgentDoc => {
     const path = `/projeler/${p.id}`;
-    const map = MAPS[p.id];
-    const arch = archFor(p.id);
-    const parts: string[] = [header(p.name, path), `${areaName(p.area)}${projectLine(p) ? ` · ${projectLine(p)}` : ''}`];
-    if (map) {
-        parts.push(p.summary, '## Mimari', bullets([
-            ...map.columns.map((c) => `**${c.title}:** ${mapItems(c.items)}`),
-            `**${map.band.title}:** ${mapItems(map.band.items)}`,
-        ]));
-        for (const part of map.story.parts) parts.push(`## ${noDot(part.title)}`, part.text);
-    } else {
-        parts.push(arch?.text ?? p.summary);
-        if (arch) {
-            parts.push('## Mimari', bullets([
-                ...arch.stages.map((s) => `**${s.label}:** ${s.nodes.map((n) => n.name).join(', ')}`),
-                ...(arch.band ? [`**${arch.band.label}:** ${arch.band.nodes.map((n) => n.name).join(', ')}`] : []),
-            ]));
-        }
-    }
-    const links = p.story?.links ?? [];
-    if (links.length) parts.push('## Bağlantılar', bullets(links.map((l) => `[${l.label}](${l.url})`)));
-    return { path, title: p.name, md: parts.join('\n\n') };
+    const page = PROJECT_PAGES[p.id];
+    const md = [
+        header(p.name, path),
+        projectLine(p),
+        page.intro,
+        ...(page.rules ? [`## ${page.rules.title}`, page.rules.text] : []),
+        '## How it works',
+        ...[...page.layers, ...(page.base ? [page.base] : [])].flatMap((l) => [
+            `### ${l.name}`,
+            bullets(l.parts.map((x) => (x.note ? `${x.name}: ${x.note}` : x.name))),
+        ]),
+        `Connections: ${page.links.map((l) => l.replace(' > ', ' to ')).join(', ')}.`,
+        '## Today',
+        page.today,
+    ];
+    return { path, title: p.name, md: md.join('\n\n') };
 };
 
 const competitionsDoc = (meta: PageMeta): AgentDoc => {
-    const sections = COMP_KINDS.map((k) => {
-        const comps = COMPETITIONS.filter((c) => c.kind === k.id);
-        if (!comps.length) return '';
-        return [
-            `## ${k.name}`,
-            k.desc,
-            ...comps.map((c) => [
-                `### ${c.title}: ${c.sub}`,
-                `Sonuç: ${c.rank}`,
-                c.summary,
-                bullets([`Ne yaptık: ${c.what}`, `Neden: ${c.why}`, `Nasıl: ${c.how}`, `Sonuç: ${c.result}`]),
-            ].join('\n\n')),
-        ].join('\n\n');
-    }).filter(Boolean);
-    return { path: meta.path, title: 'Yarışmalarım', md: [header('Yarışmalarım', meta.path, meta.description), ...sections].join('\n\n') };
-};
-
-const readingLine = (r: Reading) => `Makale: ${r.authors}, ${r.source} (${r.year}). Kaynak: ${r.url}`;
-
-const blogDoc = (meta: PageMeta): AgentDoc => {
-    const items = readings.map((r) => [
-        `## ${r.title}`,
-        readingLine(r),
-        r.excerpt,
-        `Yazı: [${r.title}](${mdUrl(`/blog/${r.id}`)})`,
+    const sections = COMP_KINDS.map((k) => [
+        `## ${k.name}`,
+        ...COMPETITIONS.filter((c) => c.kind === k.id).map((c) => [
+            `### ${c.name}`,
+            `Result: ${c.result}`,
+            c.text,
+            c.project ? `Project: [${PROJECTS.find((p) => p.id === c.project)?.name}](${mdUrl(`/projeler/${c.project}`)})` : `Profile: ${c.url}`,
+        ].join('\n\n')),
     ].join('\n\n'));
-    return { path: meta.path, title: 'Blog', md: [header('Blog', meta.path, meta.description), ...items].join('\n\n') };
-};
-
-const postDoc = (r: Reading): AgentDoc => {
-    const path = `/blog/${r.id}`;
-    const parts = [
-        header(r.title, path, r.excerpt),
-        readingLine(r),
-        `Etiketler: ${r.tags.join(', ')}`,
-    ];
-    if (r.highlights.length) parts.push('## Öne çıkanlar', bullets(r.highlights));
-    if (r.content?.length) parts.push(blocksToMd(r.content));
-    if (r.comment) parts.push('## Düşüncelerim', r.comment);
-    return { path, title: r.title, md: parts.join('\n\n') };
+    return { path: meta.path, title: 'Competitions', md: [header('Competitions', meta.path, meta.description), ...sections].join('\n\n') };
 };
 
 /* Her sayfa için Markdown; sıra ve adresler getAllPages() ile aynı */
@@ -223,15 +110,12 @@ export const buildAgentDocs = (): AgentDoc[] => getAllPages().map((meta) => {
     if (meta.path === '/') return homeDoc(meta);
     if (meta.path === '/projeler') return projectsDoc(meta);
     if (meta.path === '/yarismalarim') return competitionsDoc(meta);
-    if (meta.path === '/blog') return blogDoc(meta);
-    const post = readings.find((r) => `/blog/${r.id}` === meta.path);
-    if (post) return postDoc(post);
     const project = PROJECTS.find((p) => `/projeler/${p.id}` === meta.path);
     if (project) return projectDoc(project);
     return { path: meta.path, title: meta.title, md: header(meta.title, meta.path, meta.description) };
 }).map((d) => ({ ...d, md: `${d.md.trim()}\n` }));
 
-const INTRO = 'Bu dosya yapay zeka ajanları ve dil modelleri için hazırlandı. Site tarayıcıda JavaScript ile çiziliyor; aşağıdaki Markdown dosyaları her sayfanın düz metin halidir ve sayfalarla aynı veriden üretilir. Sitenin dili Türkçe.';
+const INTRO = 'This file is for AI agents and language models. The site is drawn in the browser with JavaScript; the Markdown files below hold the plain text of every page and are built from the same data as the pages.';
 
 export const buildLlmsTxt = (docs: AgentDoc[]) => {
     const home = getAllPages()[0];
@@ -240,37 +124,32 @@ export const buildLlmsTxt = (docs: AgentDoc[]) => {
     return [
         '# Talha Kaya',
         '',
-        `> ${siteSummary(home.description)}`,
+        `> ${home.description}`,
         '',
         INTRO,
         '',
-        `Bütün sayfalar tek dosyada: ${absoluteUrl('/llms-full.txt')}`,
+        `All pages in one file: ${absoluteUrl('/llms-full.txt')}`,
         '',
-        '## Sayfalar',
+        '## Pages',
         '',
-        link('/', 'Ana sayfa', 'Deneyimler, yarışmalar ve projelerin özeti.'),
-        link('/projeler', 'Projelerim', 'Bütün projeler, kısa açıklamalarıyla.'),
-        link('/yarismalarim', 'Yarışmalarım', 'TEKNOFEST, Data League, GFAST ve diğerleri.'),
-        link('/blog', 'Blog', 'Okuduğum yapay zeka makaleleri üzerine Türkçe notlar.'),
+        link('/', 'Home', 'Projects by field, experience and contact.'),
+        link('/projeler', 'Projects', 'All projects with short descriptions.'),
+        link('/yarismalarim', 'Competitions', 'TEKNOFEST, Data League, GFAST and others.'),
         '',
-        '## Projeler',
+        '## Projects',
         '',
-        ...byPath('/projeler/').map((d) => link(d.path, d.title, PROJECTS.find((p) => `/projeler/${p.id}` === d.path)?.summary)),
+        ...byPath('/projeler/').map((d) => link(d.path, d.title, PROJECTS.find((p) => `/projeler/${p.id}` === d.path)?.text)),
         '',
-        '## Blog yazıları',
+        '## More',
         '',
-        ...byPath('/blog/').map((d) => link(d.path, d.title, readings.find((r) => `/blog/${r.id}` === d.path)?.excerpt)),
-        '',
-        '## Diğer',
-        '',
-        `- [Özgeçmiş (PDF)](${absoluteUrl('/TalhaKayaCV.pdf')})`,
+        `- [Resume (PDF)](${absoluteUrl('/TalhaKayaCV.pdf')})`,
         ...SOCIAL.map((s) => `- [${s.label}](${s.url})`),
         '',
     ].join('\n');
 };
 
 export const buildLlmsFullTxt = (docs: AgentDoc[]) => [
-    '# Talha Kaya: sitenin tamamı',
+    '# Talha Kaya: the whole site',
     '',
     INTRO,
     '',

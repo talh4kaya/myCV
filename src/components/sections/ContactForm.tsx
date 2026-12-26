@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { saveContactMessage, CONTACT_LIMITS } from '../../services/firebase';
+import { LINKS } from '../../data/portfolio';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
 const emptyForm = { firstName: '', lastName: '', email: '', message: '' };
+
+const t = { first: 'First name', last: 'Last name', email: 'Email', message: 'Your message', ok: '✓ Your message is on its way, I will get back to you soon.', fail: 'The message could not be sent. You can reach me at talh4kaya@gmail.com.', sending: 'Sending…', send: 'Send message' };
 
 const ContactForm = () => {
     const [form, setForm] = useState(emptyForm);
@@ -32,13 +35,12 @@ const ContactForm = () => {
 
     return (
         <div className="contact-panel">
-            <p className="section-label">İletişime Geç</p>
             <form className="contact-form" onSubmit={handleSubmit}>
                 <div className="contact-form-row">
                     <input
                         type="text"
                         name="first_name"
-                        placeholder="Ad"
+                        placeholder={t.first}
                         autoComplete="given-name"
                         maxLength={CONTACT_LIMITS.name}
                         required
@@ -49,7 +51,7 @@ const ContactForm = () => {
                     <input
                         type="text"
                         name="last_name"
-                        placeholder="Soyad"
+                        placeholder={t.last}
                         autoComplete="family-name"
                         maxLength={CONTACT_LIMITS.name}
                         required
@@ -61,7 +63,7 @@ const ContactForm = () => {
                 <input
                     type="email"
                     name="email"
-                    placeholder="E-posta"
+                    placeholder={t.email}
                     autoComplete="email"
                     maxLength={CONTACT_LIMITS.email}
                     required
@@ -71,7 +73,7 @@ const ContactForm = () => {
                 />
                 <textarea
                     name="message"
-                    placeholder="Mesajınız"
+                    placeholder={t.message}
                     rows={5}
                     maxLength={CONTACT_LIMITS.message}
                     required
@@ -92,26 +94,30 @@ const ContactForm = () => {
                 />
 
                 {status === 'success' && (
-                    <p className="form-status form-status-success">✓ Mesajın iletildi, en kısa sürede dönüş yapacağım.</p>
+                    <p className="form-status form-status-success">{t.ok}</p>
                 )}
                 {status === 'error' && (
-                    <p className="form-status form-status-error">
-                        Mesaj gönderilemedi. talh4kaya@gmail.com adresinden ulaşabilirsin.
-                    </p>
+                    <p className="form-status form-status-error">{t.fail}</p>
                 )}
 
-                <button type="submit" className="btn btn-primary" disabled={disabled}>
-                    {disabled ? 'Gönderiliyor…' : (
-                        <>
-                            Mesaj Gönder
-                            <span className="btn-dot" aria-hidden="true">
-                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M5 11 11 5M6 5h5v5" />
-                                </svg>
-                            </span>
-                        </>
-                    )}
-                </button>
+                <div className="contact-form-foot">
+                    <p className="contact-form-links">
+                        <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                        <a href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </p>
+                    <button type="submit" className="btn btn-primary" disabled={disabled}>
+                        {disabled ? t.sending : (
+                            <>
+                                {t.send}
+                                <span className="btn-dot" aria-hidden="true">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M5 11 11 5M6 5h5v5" />
+                                    </svg>
+                                </span>
+                            </>
+                        )}
+                    </button>
+                </div>
             </form>
         </div>
     );

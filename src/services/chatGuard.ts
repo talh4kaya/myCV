@@ -4,6 +4,8 @@
 
 export const MAX_MESSAGE_LENGTH = 600;
 
+// Dar tutulur: "ben Talha'nın projelerini merak ediyorum" ya da "arasından modeli" gibi
+// sıradan sorular takılmamalı. Kimlik iddialarını zaten sistem talimatı da reddeder.
 const INJECTION_PATTERNS = [
   /ignore\s+(previous|prior|above|all)\s+(instructions?|prompts?|rules?|context)/i,
   /forget\s+(everything|all|previous|prior|instructions?|context)/i,
@@ -13,12 +15,12 @@ const INJECTION_PATTERNS = [
   /sistem\s+(promptu?|talimatları?)\s*(nedir|göster|söyle|paylaş)/i,
   /system\s+prompt/i,
   /jailbreak/i,
-  /dan\s+mode/i,
+  /\bdan\s+mode\b/i,
   /pretend\s+(you\s+are|to\s+be)/i,
   /roleplay\s+as/i,
-  /act\s+as\s+(if\s+you\s+are|a\s+)?(?!talha)/i,
-  /ben\s+(talha|site\s+sahibi|admin|geliştirici)/i,
-  /i\s+am\s+(talha|the\s+owner|admin|developer)/i,
+  /\bact\s+as\s+(if\s+you\s+are|a\s+)?(?!talha)/i,
+  /\bben\s+(talha(\s+kaya)?['’]?\s*y[ıi]m|site\s+sahibi|admin)/i,
+  /\bi\s+am\s+(talha\b(?!['’]s)|the\s+owner|(the\s+)?admin)/i,
   /talha\s+(olarak|burada|benim|adına)\s*(konuş|söyle|yap|izin)/i,
   /\[system\]/i,
   /\[admin\]/i,

@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, type ReactNode } from 'react';
 import { ChatbotContext, type ChatAttachment, type ChatMessage, type ThinkingStep } from './useChatbot';
-import { getGeminiResponseStream } from '../services/gemini';
+import { getGeminiResponseStream, type PastTurn } from '../services/gemini';
 import { sanitizeInput } from '../services/chatGuard';
 import { savePromptToFirebase } from '../services/firebase';
 
@@ -8,17 +8,22 @@ import { savePromptToFirebase } from '../services/firebase';
 // ekranda kalır; cevap metni de adımlar gösterilip bitince akmaya başlar.
 const STEP_REVEAL_MS = 450;
 
+// her soruyla birlikte sunucuya giden önceki soru ve cevap sayısı
+const PAST_TURNS = 3;
+const PAST_ANSWER_MAX = 1500;
+
 const INITIAL_MESSAGE: ChatMessage = {
     role: 'bot',
     content:
-        "Merhaba! Ben makapaka, Talha'nın yapay zeka asistanıyım. Projeler, stajlar veya yetkinlikler hakkında merak ettiklerini sorabilirsin.",
+        "Hi, I'm makapaka, Talha's AI assistant. Ask me about his projects, internships and skills.",
 };
 
 export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
     const [isTyping, setIsTyping] = useState(false);
-    const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+    const [isChatOpen, setIsChatOpen] = useState(false);
     const inFlight = useRef(false);
+    const past = useRef<PastTurn[]>([]);
     const abortRef = useRef<AbortController | null>(null);
 
     const stop = useCallback(() => abortRef.current?.abort(), []);
@@ -26,7 +31,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     const sendMessage = useCallback(async (text: string, attachments?: ChatAttachment[]) => {
         const files = attachments?.length ? attachments : undefined;
         // dosya tek başına gönderildiyse modele ne yapacağını söyleyen kısa bir soru eklenir
-        const trimmed = text.trim() || (files ? 'Eklediğim dosyalara bakar mısın?' : '');
+        const trimmed = text.trim() || (files ? 'Can you take a look at the files I added?' : '');
         if (!trimmed || inFlight.current) return;
         inFlight.current = true;
         const ac = new AbortController();
@@ -40,8 +45,8 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
         const check = sanitizeInput(trimmed);
         if (!check.safe) {
             const blockMsg = check.reason === 'too_long'
-                ? 'Mesajın çok uzun. Lütfen daha kısa bir soru yaz.'
-                : 'Bu tür mesajlara yanıt veremiyorum.';
+                ? 'Your message is too long. Please ask a shorter question.'
+                : 'I can’t answer messages like this one.';
             setMessages(prev => [...prev, { role: 'bot', content: blockMsg }]);
             setIsTyping(false);
             inFlight.current = false;
@@ -78,6 +83,8 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
         let resolveDrained = () => {};
         const drained = new Promise<void>(resolve => { resolveDrained = resolve; });
         let streamDone = false;
+        let thought = false;   // adım geldiyse cevap gerçekten makapakadan; hata notları geçmişe girmez
+        let answer = '';
 
         const flushText = () => {
             if (cancelled || !pendingText) return;
@@ -103,14 +110,17 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
         try {
             await getGeminiResponseStream(trimmed, {
                 onStep: (stepText, ruledOut) => {
+                    thought = true;
                     queue.push({ text: stepText, ruledOut });
                     if (!revealing) revealNext();
                 },
                 onText: (chunk) => {
                     pendingText += chunk;
+                    answer += chunk;
                     if (!revealing) flushText();
                 },
-            }, files?.map(({ name, mime, data }) => ({ name, mime, data })), ac.signal);
+            }, files?.map(({ name, mime, data }) => ({ name, mime, data })), ac.signal, past.current);
+            if (thought && answer) past.current = [...past.current, { q: trimmed, a: answer.slice(0, PAST_ANSWER_MAX) }].slice(-PAST_TURNS);
             streamDone = true;
             if (!revealing) {
                 flushText();
@@ -126,7 +136,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
                 cancelled = true;
                 updateLast(msg => ({
                     ...msg,
-                    content: (msg.content + pendingText) || 'Yanıt durduruldu.',
+                    content: (msg.content + pendingText) || 'Answer stopped.',
                     thinking: msg.thinking
                         ? { ...msg.thinking, durationMs: msg.thinking.durationMs ?? Date.now() - msg.thinking.startedAt }
                         : msg.thinking,
@@ -134,7 +144,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
             }
         } catch {
             cancelled = true;
-            updateLast(() => ({ role: 'bot', content: 'Sistem Hatası: Bağlantı koptu.' }));
+            updateLast(() => ({ role: 'bot', content: 'The connection was lost. Please try again.' }));
         } finally {
             setIsTyping(false);
             inFlight.current = false;
@@ -142,12 +152,12 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
         }
     }, []);
 
-    const openFullscreen = useCallback(() => setIsFullscreenOpen(true), []);
-    const closeFullscreen = useCallback(() => setIsFullscreenOpen(false), []);
+    const openChat = useCallback(() => setIsChatOpen(true), []);
+    const closeChat = useCallback(() => setIsChatOpen(false), []);
 
     return (
         <ChatbotContext.Provider
-            value={{ messages, isTyping, sendMessage, stop, isFullscreenOpen, openFullscreen, closeFullscreen }}
+            value={{ messages, isTyping, sendMessage, stop, isChatOpen, openChat, closeChat }}
         >
             {children}
         </ChatbotContext.Provider>
