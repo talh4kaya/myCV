@@ -17,8 +17,10 @@ const ai = API_KEY ? new GoogleGenAI({ apiKey: API_KEY }) : null;
 // Son çare, Google'ın her zaman güncel tuttuğu büyük modelin adı.
 // Netlify'da GEMINI_MODEL ortam değişkeniyle ilk model değiştirilebilir.
 const MODELS = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest"];
-// tarayıcı ilk parçayı 30 saniye bekler (services/gemini.ts); üç deneme buna sığmalı
-const FIRST_TEXT_MS = 6_000;
+// tarayıcı ilk parçayı 30 saniye bekler (services/gemini.ts); denemeler buna sığmalı
+const FIRST_TEXT_MS = 12_000;
+// bu sürede cevap yoksa sıradaki modele de sorulur; yoğun saatte bekleme böyle kısalır
+const NEXT_MODEL_MS = 2_500;
 // cevap bu kadar elde tutulur; hızlı model bu sürede bitirir ve yarım kaldıysa görülür
 const HOLD_MS = 2_500;
 
@@ -30,15 +32,13 @@ type Answer = { ready: ChatEvent[]; rest: () => AsyncGenerator<ChatEvent[]> };
 /* Bir modelden cevabı alır. Model bazen hata verir, bazen de boş kalır ya da cümlenin
    ortasında bozuk biter; o zaman hata fırlatır ve ziyaretçiye hiçbir şey gitmeden sıradaki
    modele geçilir. Cevap HOLD_MS'den uzun sürerse eldeki gönderilir, kalanı akar. */
-const tryModel = async (model: string, message: string, files: InlineFile[], history: Turn[]): Promise<Answer> => {
+const tryModel = async (model: string, message: string, files: InlineFile[], history: Turn[], controller: AbortController): Promise<Answer> => {
   const parts = [
     ...files.map((f) => ({ inlineData: { mimeType: f.mime, data: f.data } })),
     { text: message },
     { text: languageNote(message) },
   ];
-  const controller = new AbortController();
-  // dosya okumak uzun sürer, ona daha çok süre tanınır
-  const timer = setTimeout(() => controller.abort(), files.length ? FIRST_TEXT_MS * 2.5 : FIRST_TEXT_MS);
+  const timer = setTimeout(() => controller.abort(), FIRST_TEXT_MS);
   try {
     const stream = await ai!.models.generateContentStream({
       model,
@@ -84,17 +84,42 @@ const tryModel = async (model: string, message: string, files: InlineFile[], his
   }
 };
 
-const startAnswer = async (message: string, files: InlineFile[], history: Turn[]): Promise<Answer> => {
-  let lastError: unknown;
-  for (const model of MODELS) {
-    try {
-      return await tryModel(model, message, files, history);
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw lastError;
-};
+/* Modelleri sırayla başlatır: biri hata verince ya da NEXT_MODEL_MS geçince sıradaki de
+   başlar. İlk düzgün cevap kazanır, ötekiler iptal edilir. */
+const startAnswer = (message: string, files: InlineFile[], history: Turn[]) => new Promise<Answer>((resolve, reject) => {
+  const controllers: AbortController[] = [];
+  // dosya okumak uzun sürer, ikinci model erken devreye girmesin
+  const wait = files.length ? NEXT_MODEL_MS * 3 : NEXT_MODEL_MS;
+  let running = 0;
+  let settled = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const launch = () => {
+    clearTimeout(timer);
+    const model = MODELS[controllers.length];
+    if (settled || !model) return;
+    const controller = new AbortController();
+    controllers.push(controller);
+    running += 1;
+    tryModel(model, message, files, history, controller).then(
+      (answer) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        for (const other of controllers) if (other !== controller) other.abort();
+        resolve(answer);
+      },
+      (error) => {
+        running -= 1;
+        if (settled) return;
+        if (controllers.length < MODELS.length) launch();
+        else if (!running) reject(error);
+      },
+    );
+    if (controllers.length < MODELS.length) timer = setTimeout(launch, wait);
+  };
+  launch();
+});
 
 // Dosyasız mesajlar küçük kalır; dosya eklenince sınır genişler: en fazla 4
 // dosya, tek dosya en fazla 3 MB, hepsi birlikte en fazla 4 MB (base64 ile
