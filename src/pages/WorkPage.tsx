@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import SiteHeader from '../components/sections/SiteHeader';
 import SiteFooter from '../components/sections/SiteFooter';
@@ -30,6 +30,15 @@ const WorkPage = ({ title, sub, filterLabel, groups, items }: {
         else window.scrollTo({ top: 0, behavior: 'instant' });
     }, [target]);
 
+    const pick = (g: string | null, e: MouseEvent<HTMLButtonElement>) => {
+        setTouched(true);
+        setGroup(g);
+        // telefonda sıra yana kayar: basılan ortaya gelir, yanındakiler de görünür
+        const el = e.currentTarget, row = el.parentElement!;
+        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        row.scrollTo({ left: el.offsetLeft - row.offsetLeft - (row.clientWidth - el.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'instant' });
+    };
+
     const shown = group ? items.filter((i) => i.groups.includes(group)) : items;
 
     return (
@@ -40,7 +49,7 @@ const WorkPage = ({ title, sub, filterLabel, groups, items }: {
                     <RiseTitle lines={[title, sub]} />
                     <div className="ab-filter" role="group" aria-label={filterLabel}>
                         {[null, ...groups].map((g) => (
-                            <button key={g ?? 'all'} type="button" aria-pressed={group === g} onClick={() => { setTouched(true); setGroup(g); }}>{g ?? 'All'}</button>
+                            <button key={g ?? 'all'} type="button" aria-pressed={group === g} onClick={(e) => pick(g, e)}>{g ?? 'All'}</button>
                         ))}
                     </div>
                 </section>

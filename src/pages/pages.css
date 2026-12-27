@@ -342,7 +342,7 @@ a.ab-tile:hover { background: color-mix(in srgb, var(--ab-card) 94%, var(--ab-in
 .ab-filter button:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }
 .ab-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0 var(--edge) 96px; list-style: none; }
 .ab-cards > li { display: grid; min-width: 0; }   /* kart satırın boyuna uzar, yazısı sığmazsa kendisi büyür */
-.ab-cards .ab-tile { width: 100%; min-width: 0; scroll-margin-top: calc(var(--nav-h) + 16px); animation: ab-card .9s var(--ab-ease) calc(1.7s + var(--n) * 110ms) both; }
+.ab-cards .ab-tile { width: 100%; min-width: 0; align-self: stretch; scroll-margin-top: calc(var(--nav-h) + 16px); animation: ab-card .9s var(--ab-ease) calc(1.7s + var(--n) * 110ms) both; }
 .ab-cards.is-quick .ab-tile { animation-duration: .5s; animation-delay: calc(var(--n) * 40ms); }
 .ab-filter { animation: ab-card .9s var(--ab-ease) 1.4s both; }
 @keyframes ab-card { from { opacity: 0; transform: translateY(24px); } }
@@ -354,7 +354,11 @@ a.ab-tile:hover { background: color-mix(in srgb, var(--ab-card) 94%, var(--ab-in
 }
 @media (max-width: 760px) {
   .ab-list-head { --ab-top: 136px; }
-  .ab-filter { margin-block: 32px 16px; }
+  /* tek sıra: sığmayan yana kaydırılır, sıra ekranın iki kenarına kadar gider. 8'lik iç boşluk
+     dokunma alanı ve odak çizgisi kırpılmasın diye; dış boşluktan düşülür (32 ve 16 kalır) */
+  .ab-filter { flex-wrap: nowrap; margin: 24px calc(-1 * var(--edge)) 8px; padding: 8px var(--edge); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .ab-filter::-webkit-scrollbar { display: none; }
+  .ab-filter button { flex: none; }
   .ab-cards { grid-template-columns: minmax(0, 1fr); padding-bottom: 48px; }
   .ab-cards .ab-tile { aspect-ratio: auto; min-height: 260px; }
 }
