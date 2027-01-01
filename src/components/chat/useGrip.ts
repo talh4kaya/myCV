@@ -1,9 +1,8 @@
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
+import type { Point } from '../useChatbot';
 
 const STEP = 24;       // ok tuşuyla bir adım
 const SLOP = 5;        // bu kadar oynamadan basış sayılır, sürükleme değil
-
-export type Point = { left: number; top: number };
 
 /* Bir kutuyu tutup taşımak: at() şu anki yerini verir, to() yeni yere koyar
    (ekran sınırını to() bilir). Az oynayan basış tıklama kalır; sürükledikten

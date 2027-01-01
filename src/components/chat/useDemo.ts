@@ -5,9 +5,9 @@ import { useCallback, useEffect, useState, type RefObject } from 'react';
    hazırdır, yapay zekaya istek gitmez. Ziyaretçi sohbete dokunduğu an biter.
    Sayfa her yüklendiğinde bir kez oynar; hareket istemeyene hiç oynamaz. */
 
-export type DemoStage = 'hi' | 'type' | 'think' | 'answer';
+type DemoStage = 'hi' | 'type' | 'think' | 'answer';
 
-const START = 3400;    // kart ve pencere yerine oturana kadar (about.css'teki sıra)
+const START = 3400;    // kart ve pencere yerine oturana kadar (pages.css'teki sıra)
 const LETTER = 55;
 const SEND = 300;      // soru yazıldıktan gönderilene kadar
 const THINK = 600;

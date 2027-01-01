@@ -1,6 +1,7 @@
 /* ══ Sitenin ortak kabuğu: ölçüler, kenarlar, üst menü, footer ══
    Bütün sayfalar buradan okur; index.css'ten sonra yüklenir.
    Zemin ve yazı renkleri burada YOK, onlar index.css'teki --bg, --text... */
+
 /* ── ölçü sistemi ──
    Kaynak: anthropic.com'un beş ekran genişliğinde ölçülen değerleri.
    Yazı boyları en altta, "yazı ölçeği" başlığında.
@@ -8,20 +9,23 @@
 :root {
   --nav-h: 56px;
   --gut: 16px;
-  --edge: 16px;
+  --edge: 16px;   /* sayfanın yan kenarı, her boyda */
 
   /* yazı ölçeği: telefon → bilgisayar */
   --t-xs: .8125rem;                                          /* 13 */
   --t-sm: .9375rem;                                          /* 15 */
-  --t-md: clamp(1rem, .984rem + .066vw, 1.0625rem);          /* 16 → 17 */        /* 28 → 37 */
+  --t-md: clamp(1rem, .984rem + .066vw, 1.0625rem);          /* 16 → 17 */
   --font-display: 'Inter', sans-serif;
 }
 
-@media (min-width: 761px) { :root { --edge: 48px; } }
-@media (min-width: 1101px) {
-  /* içerik 1920'de durur, daha geniş ekranda kenarlar büyür */
-  :root { --edge: max(80px, calc((100vw - 1920px) / 2 + 80px)); }
-}
+/* 10'luk ince kaydırma çubuğu, yeri hep ayrılmış: sütunlar her sayfada aynı genişlikte çıkar */
+html { scrollbar-gutter: stable; }
+html::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track { background: rgba(0, 0, 0, .05); }
+html::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 5px; background: rgba(0, 0, 0, .4) padding-box; }
+html::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, .6) padding-box; }
+html:not([data-theme="light"])::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); }
+html:not([data-theme="light"])::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .35) padding-box; }
 
 section[id] { scroll-margin-top: calc(var(--nav-h) + 24px); }
 
@@ -33,12 +37,10 @@ section[id] { scroll-margin-top: calc(var(--nav-h) + 24px); }
 
 /* ══ yazı ölçeği ══
    Aynı işi yapan yazı, hangi sayfada olursa olsun aynı boy ve aynı kalınlıkta.
-     2xl 28 → 37  600   proje sayfasının adı
      md  16 → 17  400   okunan paragraf; 600 ise küçük başlık
      sm  15       400   açıklama ve listeler; 500 ise bağlantı, düğme
      xs  13       500   menü, künye, footer
-   Ana sayfa, Projeler ve Yarışmalar'ın kendi ölçeği pages.css'te (.ab-xl, .ab-md).
-   html:root, index.css'teki eski boyları geçer. */
+   Ana sayfa, Projeler ve Yarışmalar'ın kendi ölçeği pages.css'te (.ab-xl, .ab-md). */
 html:root :is(.lp-ask, .contact-form) :is(input, textarea) { font-size: max(1rem, var(--t-md)); font-weight: 400; }
 html:root :is(.lp-ask button, .contact-form .btn) { font-size: var(--t-sm); font-weight: 500; }
 html:root .site-footer, html:root .site-footer :is(p, a, span) { font-size: var(--t-xs); }

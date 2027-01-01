@@ -105,7 +105,7 @@ const ContactForm = () => {
                         <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
                         <a href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
                     </p>
-                    <button type="submit" className="btn btn-primary" disabled={disabled}>
+                    <button type="submit" className="btn" disabled={disabled}>
                         {disabled ? t.sending : (
                             <>
                                 {t.send}

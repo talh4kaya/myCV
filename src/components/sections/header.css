@@ -1,7 +1,7 @@
 /* ══ Üst menü (SiteHeader.tsx) ══
    Ölçüsü alexandre-araujo.com/about'tan: bağlantılar 16/24, kutu köşesi 10. Boyu
-   --nav-h (theme.css), kenarı açık sayfanın --edge'i. */
-.site-header.nv-ref { background: var(--bg); backdrop-filter: none; --ab-ink: var(--text); --ab-dim: var(--text-faint); --ab-hover: var(--bg-card); }
+   --nav-h, kenarı --edge (theme.css). */
+.site-header.nv-ref { position: sticky; top: 0; z-index: 100; background: var(--bg); --ab-ink: var(--text); --ab-dim: var(--text-faint); --ab-hover: var(--bg-card); }
 :root[data-theme="light"] .site-header.nv-ref { --ab-ink: #1d1e20; --ab-dim: #b6bdc8; --ab-hover: #f3f4f6; }   /* referansın renkleri */
 .nv-ref-in {
   display: grid;
@@ -9,26 +9,30 @@
   column-gap: var(--gut);
   align-items: center;
   height: var(--nav-h);
-  max-width: none;
   padding-inline: var(--edge);
 }
 .nv-ref-logo { justify-content: center; display: flex; width: 32px; }   /* referansın logo kutusu 32 x 24 */
-.nv-ref-logo .logo-img { width: auto; height: 26px; }
+.nv-ref-logo .logo-img { height: 26px; }
 /* bağlantılar solda; kutunun 10'luk iç boşluğu dışarı taşar, yazı kenar çizgisinden başlar */
 .nv-ref-links { justify-self: start; display: flex; gap: 4px; margin-left: -10px; }
 .nv-ref-right { justify-self: end; display: flex; align-items: center; gap: 4px; }
 /* tema düğmesi: bağlantılarla aynı boyda kutu, üstüne gelince aynı gri zemin */
 .site-header.nv-ref .theme-toggle {
+  display: grid;
+  place-items: center;
   width: 32px;
   height: 28px;
+  padding: 0;
+  border: 0;
   border-radius: 10px;
+  background: none;
+  cursor: pointer;
   color: var(--ab-ink);
   transition: background .2s ease;
 }
 .site-header.nv-ref .theme-toggle:hover { background: var(--ab-hover); }
 .site-header.nv-ref .theme-toggle:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }
 .site-header.nv-ref .theme-toggle svg { width: 16px; height: 16px; }
-.site-header.nv-ref .theme-toggle::after { inset: -8px 0; }
 .nv-ref-links :is(a, button), .nv-ref-cta {
   display: block;
   padding: 2px 10px;
@@ -81,7 +85,7 @@
 :root[data-theme="light"] .mm { --mm-ink: #1d1e20; --mm-dim: #8b93a0; }
 .mm-bar { flex: none; display: flex; align-items: center; justify-content: space-between; height: var(--nav-h); }
 .mm-logo { display: flex; }
-.mm-logo .logo-img { width: auto; height: 26px; }
+.mm-logo .logo-img { height: 26px; }
 .mm-close { position: relative; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }   /* menü düğmesiyle aynı kutu, aynı yer */
 .mm-close::after { content: ''; position: absolute; inset: -10px; }
 .mm-links { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-block: auto; padding-block: 32px; }
@@ -101,7 +105,6 @@
 .mm-links > :nth-child(3) { animation-delay: 60ms; }
 .mm-links > :nth-child(4) { animation-delay: 90ms; }
 .mm-links > :nth-child(5) { animation-delay: 120ms; }
-.mm-links > :nth-child(6) { animation-delay: 150ms; }
 .mm-cta { flex: none; padding: 13px 16px; border-radius: 16px; background: var(--mm-ink); color: var(--bg); font: 400 1.125rem/26px var(--font-display); text-align: center; text-decoration: none; }
 .mm :is(a, button):focus-visible { outline: 2px solid var(--mm-ink); outline-offset: 4px; border-radius: 4px; }
 .mm .mm-cta:focus-visible { border-radius: 16px; }

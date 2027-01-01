@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, type ReactNode } from 'react';
-import { ChatbotContext, type ChatAttachment, type ChatMessage, type ThinkingStep } from './useChatbot';
+import { ChatbotContext, type ChatAttachment, type ChatMessage, type Point, type ThinkingStep } from './useChatbot';
 import { getGeminiResponseStream, type PastTurn } from '../services/gemini';
 import { sanitizeInput } from '../services/chatGuard';
 import { savePromptToFirebase } from '../services/firebase';
@@ -12,6 +12,8 @@ const STEP_REVEAL_MS = 450;
 const PAST_TURNS = 3;
 const PAST_ANSWER_MAX = 1500;
 
+const BALL = 60;   // topun eni (floatingChat.css)
+
 const INITIAL_MESSAGE: ChatMessage = {
     role: 'bot',
     content:
@@ -22,6 +24,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
     const [isTyping, setIsTyping] = useState(false);
     const [isChatOpen, setIsChatOpen] = useState(false);
+    const [ball, setBall] = useState<(Point & { id: number }) | null>(null);
     const inFlight = useRef(false);
     const past = useRef<PastTurn[]>([]);
     const abortRef = useRef<AbortController | null>(null);
@@ -153,11 +156,16 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     const openChat = useCallback(() => setIsChatOpen(true), []);
-    const closeChat = useCallback(() => setIsChatOpen(false), []);
+    const closeChat = useCallback(() => { setBall(null); setIsChatOpen(false); }, []);
+    // topun ortası yüzün ortasına denk gelir
+    const shrinkChat = useCallback((face: DOMRect) => {
+        setBall({ id: Date.now(), left: face.left + (face.width - BALL) / 2, top: face.top + (face.height - BALL) / 2 });
+        setIsChatOpen(false);
+    }, []);
 
     return (
         <ChatbotContext.Provider
-            value={{ messages, isTyping, sendMessage, stop, isChatOpen, openChat, closeChat }}
+            value={{ messages, isTyping, sendMessage, stop, isChatOpen, openChat, closeChat, ball, shrinkChat }}
         >
             {children}
         </ChatbotContext.Provider>

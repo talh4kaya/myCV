@@ -5,7 +5,6 @@ import SiteFooter from '../components/sections/SiteFooter';
 import RiseTitle from '../components/RiseTitle';
 import WorkTile from '../components/WorkTile';
 import type { Tile } from '../data/tile';
-import { usePageFrame } from '../components/usePageFrame';
 import './pages.css';
 
 /* Projeler ve Yarışmalar'ın ortak sayfası: iki satırlık başlık, süzgeç ve
@@ -22,7 +21,6 @@ const WorkPage = ({ title, sub, filterLabel, groups, items }: {
     const target = decodeURIComponent(hash.slice(1));
     const [group, setGroup] = useState<string | null>(null);   // null: hepsi
     const [touched, setTouched] = useState(false);
-    usePageFrame();
 
     useEffect(() => {
         const el = target ? document.getElementById(target) : null;

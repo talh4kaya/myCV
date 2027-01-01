@@ -14,7 +14,7 @@ export type WorkerOut =
     | { type: 'progress'; ratio: number }
     | { type: 'ready' }
     | { type: 'error'; message: string }
-    | { type: 'move'; id: number; action: number; value: number; sims: number; ms: number };
+    | { type: 'move'; id: number; action: number; value: number };
 
 const BASE = '/mangala/';
 const DB_MAX_K = 12;
@@ -102,7 +102,6 @@ const evaluate: Evaluator = async (states) => {
 
 const think = async (board: Board, player: Player, level: Level) => {
     const cfg = LEVELS[level];
-    const t0 = performance.now();
     const r = await search(board, player, evaluate, {
         sims: cfg.sims,
         timeMs: cfg.timeMs,
@@ -126,7 +125,7 @@ const think = async (board: Board, player: Player, level: Level) => {
         for (let a = 1; a < 6; a++) if (r.visits[a] > r.visits[action]) action = a;
     }
     if (r.visits[action] === 0) action = r.visits.findIndex((v) => v > 0);
-    return { action, value: r.value, sims: r.sims, ms: performance.now() - t0 };
+    return { action, value: r.value };
 };
 
 let initPromise: Promise<void> | null = null;

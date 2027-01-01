@@ -1,14 +1,14 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import AskChat from './AskChat';
 import MakapakaFace from '../MakapakaFace';
-import { useChatbot } from '../useChatbot';
-import { useGrip, type Point } from './useGrip';
+import { useChatbot, type Point } from '../useChatbot';
+import { useGrip } from './useGrip';
 import './floatingChat.css';
 
 /* Yüzen sohbet: menüdeki Chatbot'a basınca sağ altta açılır, üst satırından
    tutulup ekranın her yerine taşınır. Üst satırdaki makapaka logosuna ya da
-   adına basınca olduğu yerde topa dönüşür; top da taşınır, basınca pencere geri
-   gelir. Çarpı ikisini de kapatır. Rotaların dışında durduğu için sayfa
+   adına basınca olduğu yerde topa dönüşür; ana karttaki büyük sohbetin logosu da
+   aynı topu çıkarır (shrinkChat). Top da taşınır, basınca pencere onun yerinde açılır. Çarpı ikisini de kapatır. Rotaların dışında durduğu için sayfa
    değişince kapanmaz, yeri ve konuşma kalır. */
 
 const edge = () => (window.innerWidth < 600 ? 12 : 16);   // ekran kenarına en az uzaklık
@@ -49,16 +49,16 @@ const Ball = ({ start, onMove, onOpen }: { start: Point; onMove: (p: Point) => v
 };
 
 const FloatingChat = () => {
-    const { isChatOpen, openChat, closeChat } = useChatbot();
+    const { isChatOpen, openChat, closeChat, ball, shrinkChat } = useChatbot();
     const root = useRef<HTMLDivElement>(null);
     // istenen yer: sağ ve alt kenara uzaklık. Alttan ölçülür ki cevap geldikçe pencere yukarı uzasın
     const want = useRef({ right: 24, bottom: 24 });
     const ballAt = useRef<Point | null>(null);
-    const [ball, setBall] = useState<Point | null>(null);   // topa dönüştüğü yer; çarpıyla kapanınca null
     const [big, setBig] = useState(false);
-    // içi ilk açılışa kadar kurulmaz; sonra yerinde kalır (yazılan taslak kaybolmaz)
+    // içi ilk açılışa ya da ilk topa kadar kurulmaz (toptan açılırken boyu belli olsun);
+    // sonra yerinde kalır (yazılan taslak kaybolmaz)
     const [mounted, setMounted] = useState(false);
-    if (isChatOpen && !mounted) setMounted(true);
+    if ((isChatOpen || ball) && !mounted) setMounted(true);
 
     // pencereyi istenen yere koyar, hiçbir kenarı ekranın dışına çıkamaz
     const place = useCallback(() => {
@@ -118,20 +118,14 @@ const FloatingChat = () => {
         };
     }, [isChatOpen, to]);
 
-    const shrink = () => {
-        const p = at();
-        setBall({ left: p.left + LOGO.left, top: p.top + LOGO.top });
-        closeChat();
-    };
-    const close = () => { setBall(null); closeChat(); };
     const keep = useCallback((p: Point) => { ballAt.current = p; }, []);
     const grip = useGrip(at, to, 'button:not(.lp-min)');
 
     return (
         <>
-            {ball && !isChatOpen && <Ball start={ball} onMove={keep} onOpen={openChat} />}
+            {ball && !isChatOpen && <Ball key={ball.id} start={ball} onMove={keep} onOpen={openChat} />}
             <div ref={root} className={`lp fc${isChatOpen ? ' is-shown' : ''}${ball ? ' is-ball' : ''}${big ? ' is-big' : ''}`} role="dialog" aria-label="makapaka" inert={!isChatOpen}>
-                {mounted && <AskChat float={{ shown: isChatOpen, big, onSize: () => setBig((v) => !v), onShrink: shrink, onClose: close, grip }} />}
+                {mounted && <AskChat float={{ shown: isChatOpen, big, onSize: () => setBig((v) => !v), onShrink: shrinkChat, onClose: closeChat, grip }} />}
             </div>
         </>
     );

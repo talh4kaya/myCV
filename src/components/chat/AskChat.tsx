@@ -23,23 +23,25 @@ const t = {
 };
 
 // yüzen pencerenin (FloatingChat) eklediği davranış: üst satırdan taşıma, büyütme, topa dönüştürme, kapatma
-export type FloatProps = { shown: boolean; big: boolean; onSize: () => void; onShrink: () => void; onClose: () => void; grip: HTMLAttributes<HTMLElement> };
+type FloatProps = { shown: boolean; big: boolean; onSize: () => void; onShrink: (face: DOMRect) => void; onClose: () => void; grip: HTMLAttributes<HTMLElement> };
 
 /* makapaka sohbeti: altta soru çubuğu, üstünde ona ince bir boyunla bağlı
    beyaz pencere. Pencere içeriğinin boyuna yumuşakça uzar. Soru sağda gri
    kutuda, cevap solda düz yazı. İki yerde kullanılır:
      kartta        çubuk tek başına durur, soru sorulunca pencere açılır; yüz
                    çubuktan başlığa çıkar, yerine dosya düğmesi gelir. Yüze basmak
-                   da pencereyi büyük açar, bir daha basmak kapatır. Köşedeki
-                   düğme sohbeti yüzen pencereye taşır.
+                   da pencereyi büyük açar; açıkken yüze ya da ada basmak topa
+                   dönüştürür, çarpı kapatır. Köşedeki düğme sohbeti yüzen
+                   pencereye taşır.
      demo verilirse   açılışta örnek bir soru ve cevap oynar (useDemo).
      float verilirse  pencere baştan açıktır, üst satırından tutulup taşınır.
    Sohbetin kendisi ortaktır (ChatbotContext). */
 const AskChat = ({ float, demo: withDemo = false }: { float?: FloatProps; demo?: boolean }) => {
-    const { messages, isChatOpen, openChat, sendMessage, stop, isTyping } = useChatbot();
+    const { messages, isChatOpen, openChat, closeChat, shrinkChat, sendMessage, stop, isTyping } = useChatbot();
     const [question, setQuestion] = useState('');
     const [cardOpen, setOpen] = useState(false);
     const [tall, setTall] = useState(false);   // logodan açıldı: boşken de büyük durur
+    const [leaving, setLeaving] = useState(false);   // topa dönüşüyor
     const [height, setHeight] = useState(0);
     const chat = useRef<HTMLDivElement>(null);
     // konuşma başladıysa ya da yüzen pencere açıksa gösteriye gerek yok
@@ -71,6 +73,7 @@ const AskChat = ({ float, demo: withDemo = false }: { float?: FloatProps; demo?:
 
     // pencere uzarken çubuk ekranın altında kalmasın: kart yumuşakça ortaya gelir
     const openInCard = () => {
+        closeChat();   // ortada top varsa kalkar, ekranda tek makapaka olur
         setOpen(true);
         const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         chat.current?.parentElement?.scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
@@ -103,12 +106,28 @@ const AskChat = ({ float, demo: withDemo = false }: { float?: FloatProps; demo?:
 
     const popOut = () => { setOpen(false); setTall(false); openChat(); };
 
-    // karttaki logo büyük pencereyi açar, açıkken kapatır. Gösteriyi bitiren basış ayrıca açmaz
-    const cut = useRef(0);
-    const endDemo = (e: SyntheticEvent) => { cut.current = e.timeStamp; demo.finish(); };
-    const toggle = (e: SyntheticEvent) => {
-        if (e.timeStamp - cut.current < 600) return;
-        if (open) { close(); return; }
+    // logo ya da ad: top, yüzün durduğu yerde belirir. Karttaki pencere önce yüze doğru
+    // küçülür (askChat.css, .is-leaving), sonra kapanır; yazılan cevap durmaz
+    const shrink = () => {
+        const face = chat.current?.querySelector('.lp-ask-mk')?.getBoundingClientRect();
+        if (!face || leaving) return;
+        if (float) { float.onShrink(face); return; }
+        shrinkChat(face);
+        setLeaving(true);
+        setTimeout(() => {
+            demo.finish();
+            demo.clear();
+            setLeaving(false);
+            setOpen(false);
+            setTall(false);
+        }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350);
+    };
+
+    // gösteri, sohbete dokununca biter; logoya basılırsa o da topa dönüşür, burada bitmez
+    const endDemo = (e: SyntheticEvent) => { if (!(e.target as Element).closest('.lp-ask-mk')) demo.finish(); };
+    // karttaki logo büyük pencereyi açar, açıkken topa dönüştürür
+    const onFace = () => {
+        if (open) { shrink(); return; }
         if (isChatOpen) return;
         demo.clear();
         setTall(true);
@@ -117,12 +136,12 @@ const AskChat = ({ float, demo: withDemo = false }: { float?: FloatProps; demo?:
     };
 
     return (
-        <div ref={chat} className={`lp-chat${open ? ' is-open' : ''}${showing ? ' is-demo' : ''}`} onPointerDownCapture={demo.on ? endDemo : undefined} onFocusCapture={demo.on ? endDemo : undefined} onKeyDown={(e) => { if (e.key === 'Escape' && open) close(); }}>
+        <div ref={chat} className={`lp-chat${open ? ' is-open' : ''}${leaving ? ' is-leaving' : ''}`} onPointerDownCapture={demo.on ? endDemo : undefined} onFocusCapture={demo.on ? endDemo : undefined} onKeyDown={(e) => { if (e.key === 'Escape' && open) close(); }}>
             <div className="lp-answer" style={{ height: showing ? 'var(--big)' : open ? `max(${tall ? 'var(--big)' : '0px'}, ${height}px + var(--bar)${extra ? ' + var(--files)' : ''})` : 0 }} inert={!open || showing}>
                 <div className="lp-answer-bar" {...float?.grip} {...(float && { tabIndex: 0, role: 'group', 'aria-label': t.drag })}>
                     {/* pencerede logo ve ad tek düğme: basınca topa dönüşür */}
                     {float
-                        ? <button type="button" className="lp-min" onClick={float.onShrink} aria-label={`makapaka: ${t.ball}`} title={t.ball}>makapaka</button>
+                        ? <button type="button" className="lp-min" onClick={shrink} aria-label={`makapaka: ${t.ball}`} title={t.ball}>makapaka</button>
                         : <span>makapaka</span>}
                     {float
                         ? <button type="button" className="lp-size" onClick={float.onSize} aria-label={float.big ? t.small : t.big} title={float.big ? t.small : t.big}><Icon d={float.big ? 'M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7' : EXPAND} size={16} /></button>
@@ -190,7 +209,7 @@ const AskChat = ({ float, demo: withDemo = false }: { float?: FloatProps; demo?:
             </form>
             {float
                 ? <MakapakaFace className="lp-ask-mk" />
-                : <button type="button" className="lp-ask-mk" onClick={toggle} aria-expanded={open} aria-label={open ? t.close : t.open} title={open ? t.close : t.open}><MakapakaFace /></button>}
+                : <button type="button" className="lp-ask-mk" onClick={onFace} aria-expanded={open} aria-label={open ? `makapaka: ${t.ball}` : t.open} title={open ? t.ball : t.open}><MakapakaFace /></button>}
         </div>
     );
 };

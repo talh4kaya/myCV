@@ -28,6 +28,9 @@ export type ChatMessage = {
     };
 };
 
+// ekranda bir yer, sol üst köşesiyle
+export type Point = { left: number; top: number };
+
 type ChatbotContextValue = {
     messages: ChatMessage[];
     isTyping: boolean;
@@ -37,6 +40,10 @@ type ChatbotContextValue = {
     isChatOpen: boolean;
     openChat: () => void;
     closeChat: () => void;
+    // makapaka topu: sohbetin topa dönüştüğü yer, top yoksa null (FloatingChat çizer)
+    ball: (Point & { id: number }) | null;   // id: her dönüşüm yeni bir top
+    // sohbeti, yüzünün ekrandaki yerinde topa dönüştürür
+    shrinkChat: (face: DOMRect) => void;
 };
 
 export const ChatbotContext = createContext<ChatbotContextValue | undefined>(undefined);

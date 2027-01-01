@@ -1,9 +1,8 @@
-/* Font: Inter 4.0 metin kesimi (Medium 500, Bold 700), jaeyi.studio'daki gibi
-   kendi sunucumuzdan. Google Fonts'un Inter'i büyük boyutlarda kendiliğinden
-   "Display" kesimine geçtiği için harfler farklı görünüyordu. Lisans: SIL OFL 1.1. */
-/* Inter 4 değişken: bütün kalınlıklar tek dosyada; büyük boyutlarda
-   Display kesimine kendiliğinden geçer (opsz). Harf aralıkları Inter'in
-   kendi formülünden: -0.0223 + 0.185 × e^(-0.1745 × boyut) em. */
+/* ══ Sitenin temeli: fontlar, renkler, sıfırlama, form, footer ve düşünme adımları ══
+   Ölçüler theme.css'te, sayfaların kendi stilleri pages/pages.css'te. */
+
+/* Inter 4 değişken, kendi sunucumuzdan: bütün kalınlıklar tek dosyada; büyük boyutlarda
+   Display kesimine kendiliğinden geçer (opsz). Lisans: SIL OFL 1.1. */
 @font-face {
   font-family: 'Inter';
   src: url('/fonts/InterVariable.woff2') format('woff2');
@@ -38,7 +37,7 @@
 }
 
 :root {
-  /* ── v4 design tokens — KOYU TEMA (varsayılan) ── */
+  /* koyu tema (varsayılan) */
   --bg: #000000;
   --bg-card: #141416;
   --text: #f7f7f8;
@@ -46,59 +45,23 @@
   --text-faint: #6b6b70;
   --border: rgba(255, 255, 255, 0.08);
 
-  /* ayırım çizgileri: kart çerçevelerinden daha soluk, ince ve hafif bulanık.
-     Bulanıklık, çizginin iki yanına düşen çok soluk bir hale ile verilir. */
+  /* footer'ın üst çizgisi: ince ve hafif bulanık. Bulanıklık, çizginin iki
+     yanına düşen çok soluk bir hale ile verilir. */
   --divider: rgba(255, 255, 255, 0.045);
   --divider-halo: rgba(255, 255, 255, 0.03);
   --divider-w: 1px;
   --divider-blur: 2.5px;
   --divider-glow-top: 0 calc(var(--divider-blur) * -1) var(--divider-blur) calc(var(--divider-blur) * -1) var(--divider-halo), inset 0 var(--divider-blur) var(--divider-blur) calc(var(--divider-blur) * -1) var(--divider-halo);
-  --btn-primary-bg: #e4e4e7;
-  --btn-primary-text: #09090b;
-
-  /* yüzeyler */
-  --header-bg: rgba(0, 0, 0, 0.55);
-
-  /* kart üstü metinler */
-
-  /* sohbet */
-  --chat-body: #a1a1aa;
-  --chat-muted: #71717a;
-
-  /* şemalar */
-
-  /* sohbet — tema değişse de HER ZAMAN koyu kalır */
-  --chat-text: #ffffff;
-  --chat-faint: #6b6b70;
-  --chat-accent: #5b8def;
-
-  /* ikonlar (beyaz'a boyama) */
-  --max-width: 1474px;
-  --gutter: 20px;
-
-  /* blog sayfalarının kullandığı eski tokenlar (korunuyor) */
-  --font-display: var(--font-sans);
-
-  /* ── yazı sistemi ──
-     Inter her yerde.
-     Ölçüler anthropic.com'dan: büyük başlık 700 ve sıkı, kart başlığı
-     1rem 700, açıklama ve künye 0.8125rem 400. */
-  --font-sans: var(--font-body);
-
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  /* eski serif yerleri de artık gövde fontuyla yazılır: sitede iki font var */
-
-  /* koyu bant (öne çıkanlar, mobil menü): temadan bağımsız */
 }
-/* retina ekranlarda ayırım çizgileri yarım piksel */
+/* retina ekranlarda çizgi yarım piksel */
 @media (min-resolution: 2dppx) {
   :root {
     --divider-w: 0.5px;
   }
 }
 
+/* açık tema: zemin tam beyaz; form alanları gibi yüzeyler hafif gri ki seçilsin */
 :root[data-theme="light"] {
-  /* açık tema: zemin tam beyaz; form alanları gibi yüzeyler hafif gri ki seçilsin */
   --bg: #ffffff;
   --bg-card: #f5f5f3;
   --text: #131316;
@@ -107,25 +70,19 @@
   --border: rgba(0, 0, 0, 0.1);
   --divider: rgba(0, 0, 0, 0.06);
   --divider-halo: rgba(0, 0, 0, 0.03);
-  --btn-primary-bg: #18181b;
-  --btn-primary-text: #fafafa;
-
-  --header-bg: rgba(255, 255, 255, 0.55);
 }
 
-/* logo beyaz bir PNG — açık temada zemine karışmasın diye siyaha boyanır
+/* logo beyaz bir PNG; açık temada zemine karışmasın diye siyaha boyanır
    (minifier çoklu filter fonksiyonlarını bozduğu için tek fonksiyon) */
 :root[data-theme="light"] .logo-img {
   filter: brightness(0);
 }
 
-/* BTK amblemi lacivert; koyu temada zemine karışmasın diye açılır. Yarışma şeridinde
-   (.lp-track) logolar beyazdır, orada yalnızca üstüne gelince kendi rengini alır */
-:root:not([data-theme="light"]) :is(.ab-tile-top img)[src*="comp/btk"] {
+/* BTK amblemi lacivert; koyu temada zemine karışmasın diye açılır */
+:root:not([data-theme="light"]) .ab-tile-top img[src*="comp/btk"] {
   filter: brightness(1.9);
 }
 
-/* açık temada koyu görsel üstü kapak metinleri beyaz kalmalı */
 *,
 *::before,
 *::after {
@@ -141,7 +98,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-body);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 15px;
   font-weight: 400;
   line-height: 1.5;
@@ -156,144 +113,31 @@ a {
   text-decoration: none;
 }
 
-/* Tailwind preflight kaldırıldı; form elemanlarının tipografiyi miras
-   alması için gereken normalize burada. */
+/* form elemanları yazıyı sayfadan alsın */
 button,
 input,
-textarea,
-select {
+textarea {
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;
   color: inherit;
 }
 
-.placeholder {
-  color: var(--text-faint);
-  font-style: italic;
-}
-/* Menüden bir bölüme gidilince başlık yapışkan menünün altında kalmasın */
-section[id] {
-  scroll-margin-top: 88px;
-}
-
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  /* NOT: minifier birden fazla filter fonksiyonunu boşluksuz birleştirip
-     kuralı geçersiz kıldığı için tek fonksiyon kullanıyoruz. */
-  background: var(--header-bg);
-  backdrop-filter: blur(30px);
-}
-
-.header-inner {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 12px var(--gutter);
-  display: flex;
-  align-items: center;
-  gap: var(--gutter);
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: -0.003em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-
+/* boyunu kullanıldığı yer verir (menü, telefon menüsü, footer) */
 .logo-img {
-  /* 20px = v4'teki "Talha" yazısının satır yüksekliği; header yüksekliği
-     ve dolayısıyla tüm sayfa akışı birebir aynı kalsın diye. */
-  height: 20px;
   width: auto;
   display: block;
   object-fit: contain;
 }
 
-/* menüdeki "İletişime Geç" yalnızca mobilde görünür */
-
-.theme-toggle {
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  color: var(--text-dim);
-  transition: color 0.15s ease;
-}
-
-.theme-toggle:hover {
-  color: var(--text);
-}
-
-.theme-toggle svg {
-  width: 16px;
-  height: 16px;
-}
-/* kelime kutusu taşanı keser (yükselme animasyonu); altında g, y, ş gibi
-   harflerin kuyruğuna yetecek pay var, düzeni etkilemesin diye eksi
-   boşlukla geri alınır */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: 100px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.011em;
-  transition: opacity 0.15s ease, background 0.15s ease;
-}
-
-/* çerçeveli ok: butonun içinde 20px'lik yuvarlak zemin */
-
-.btn-primary {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
-}
-
-.btn-primary:hover {
-  opacity: 0.85;
-}
-
-/* About */
-.about {
-  max-width: var(--max-width);
-  margin: 350px auto 0;
-  padding: 0 var(--gutter);
-  display: grid;
-  grid-template-columns: 1fr 400px;
-  gap: 40px;
-  align-items: start;
-}
-
-/* İkonlar kutusuz, kendi şekilleriyle durur; sadece boyut değişir */
-
-.contact-panel {
-  padding-top: 0;
-  margin-top: -24px;
-  margin-left: -40px;
-}
-
+/* ── iletişim formu ── ölçüleri ve renkleri pages.css'te (.ab-contact) */
 .contact-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .contact-form-row {
   display: flex;
-  gap: 10px;
 }
 
 .contact-form-row input {
@@ -303,15 +147,6 @@ section[id] {
 .contact-form input,
 .contact-form textarea {
   width: 100%;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 13px 16px;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.009em;
-  color: var(--text);
   resize: none;
   transition: border-color 0.15s ease;
 }
@@ -320,15 +155,9 @@ section[id] {
   min-height: 140px;
 }
 
-.contact-form input::placeholder,
-.contact-form textarea::placeholder {
-  color: var(--text-faint);
-}
-
 .contact-form input:focus,
 .contact-form textarea:focus {
   outline: none;
-  border-color: var(--text-dim);
 }
 
 .contact-form input:disabled,
@@ -337,29 +166,28 @@ section[id] {
 }
 
 .contact-form .btn {
+  display: inline-flex;
+  align-items: center;
   align-self: flex-end;
-  margin-top: 6px;
-  padding: 10px 16px;
-  font-size: 15px;
   border: none;
+  letter-spacing: -0.011em;
   cursor: pointer;
-  font-family: inherit;
+  transition: opacity 0.15s ease, background 0.15s ease;
 }
 
-.contact-form .btn:has(.btn-dot) {
-  gap: 10px;
-  padding: 6px 6px 6px 16px;
+.contact-form .btn:hover {
+  opacity: 0.85;
 }
 
-/* Mesaj Gönder: ok, butonun içinde yuvarlak bir zeminde */
+.contact-form .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* gönder düğmesinin oku */
 .btn-dot {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--btn-primary-text);
-  color: var(--btn-primary-bg);
   transition: transform 0.2s ease;
 }
 
@@ -378,14 +206,7 @@ section[id] {
   }
 }
 
-.contact-form .btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .form-status {
-  font-size: 13px;
-  font-weight: 600;
   letter-spacing: -0.003em;
   padding: 2px 0;
 }
@@ -397,50 +218,64 @@ section[id] {
 .form-status-error {
   color: #ff6a6a;
 }
-/* Üst çizgi ekranın bir ucundan diğerine uzanır; içerik yine sayfa
-   genişliğinde kalsın diye yan boşluk ekran genişliğinden hesaplanır */
+
+/* ── footer ── üst çizgisi ekranın bir ucundan diğerine; üç sütunun ilk ve son
+   satırları aynı çizgide. Yan boşluğu, fontu ve yazı boyu theme.css'te. */
 .site-footer {
-  margin: 140px 0 0;
-  padding: 24px max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter))) 40px;
-  border-top: var(--divider-w) solid var(--divider);
-  box-shadow: var(--divider-glow-top);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13px;
+  padding-block: 24px 28px;
+  border-top: var(--divider-w) solid var(--divider);
+  box-shadow: var(--divider-glow-top);
   letter-spacing: -0.006em;
   color: var(--text-dim);
 }
 
-.site-footer>p:first-child {
+.site-footer p {
+  font-weight: 500;
+}
+
+.footer-sign {
+  display: flex;
+  flex-direction: column;
+}
+
+/* logo ve ad; ad gri ve normal kalınlıkta ki logo öne çıksın */
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-logo {
+  height: 20px;
+}
+
+/* sitede serif yalnızca bu sözde */
+.site-footer .footer-quote {
+  max-width: 300px;
+  margin-top: 12px;
+  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   color: var(--text);
 }
 
-.footer-time-block {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.footer-time span {
-  color: var(--text-dim);
-}
-
-.footer-sub {
-  color: var(--text-dim);
-}
-
+.footer-time-block,
 .footer-links {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 4px;
+}
+
+.footer-links {
   text-align: right;
-  color: var(--text-dim);
 }
 
 .footer-links a {
-  color: inherit;
   transition: color 0.15s ease;
 }
 
@@ -448,7 +283,14 @@ section[id] {
   color: var(--text);
 }
 
-/* Ziyaretçi sayacı — footer içinde */
+/* sütunların ilk satırı koyu ve kalın */
+.footer-time-block > p:first-child,
+.footer-links > p:first-child {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ziyaretçi sayısının yanındaki yeşil nokta */
 .visitor-dot {
   display: inline-block;
   width: 6px;
@@ -459,78 +301,35 @@ section[id] {
   vertical-align: middle;
 }
 
-/* Reveal animasyonu (blog kartları vb. için korunuyor) */
-
+/* telefonda iki sütun: solda ad ve söz, sağda bağlantılar ve altında ziyaretçi bilgisi;
+   saat yok. Küçük kaydırmalar sağdaki ilk ve son satırı soldakilerin taban çizgisine getirir. */
 @media (max-width: 800px) {
-
-  
-
-  
-
-  .about {
-    grid-template-columns: 1fr;
-  }
-
-  .contact-panel {
-    margin-left: 0;
-    margin-top: 0;
-  }
-
-  
-}
-
-/* ── Tablet / küçük laptop ── */
-
-@media (min-width: 801px) and (max-width: 1100px) {
-  .about {
-    grid-template-columns: 1fr 360px;
-    gap: 32px;
-  }
-
-  .contact-panel {
-    margin-left: -20px;
-  }
-}
-
-@media (max-width: 1100px) {
-
-  
-
-  
-
-  .about {
-    margin-top: 200px;
-  }
-
   .site-footer {
-    margin-top: 110px;
-  }
-}
-
-/* ── Mobil ── */
-@media (max-width: 800px) {
-  /* Mobilde nav, "+" düğmesiyle açılan tam genişlik bir panele iner. */
-  .header-inner {
-    align-items: center;
+    display: grid;
+    grid-template: auto 1fr / 1fr auto;
+    gap: 22px;
+    padding-block: 28px 32px;
   }
 
-  /* Dikey ritim mobilde orantılı olarak sıkışır */
-  
-
-  
-
-  .about {
-    margin-top: 110px;
-    gap: 48px;
-  }
-
-  .site-footer {
-    margin-top: 90px;
-    gap: 24px;
+  .footer-sign {
+    grid-row: 1 / span 2;
   }
 
   .footer-links {
-    text-align: left;
+    grid-area: 1 / 2;
+    justify-content: flex-start;
+    padding-top: 1.5px;
+  }
+
+  .footer-time-block {
+    grid-area: 2 / 2;
+    justify-content: flex-end;
+    margin-bottom: -1.7px;
+    text-align: right;
+  }
+
+  .footer-time {
+    display: none;
   }
 }
 
@@ -720,448 +519,5 @@ section[id] {
   .think-panel,
   .think-chevron {
     transition: none;
-  }
-}
-
-/* ── Aktif kullanılan projelerim (Home.tsx #all-projects) ──
-   Ana sayfadaki diğer proje kartlarıyla aynı dil: köşesiz panel zemin,
-   kalın başlık, gri alt başlık, sade etiketler. Bölüm sayfa genişliğini
-   sınırlamaz; kartlar ekranın kenar boşluğuna kadar yayılır. */
-.work {
-  margin: 220px auto 0;
-  padding: 0 calc(var(--gutter) + 72px);
-}
-
-/* Laptop genişliğinde üç kart yan yana dar kalmasın: kenar boşlukları ve
-   yazılar bir tık küçülür */
-@media (min-width: 1101px) and (max-width: 1500px) {
-  .work {
-    padding: 0 var(--gutter);
-  }
-
-  
-
-  
-
-  
-}
-
-/* Üç sütun sığmayınca tek sütun */
-
-@media (max-width: 800px) {
-  .work {
-    margin-top: 140px;
-  }
-
-  .work {
-    padding: 0 var(--gutter);
-  }
-
-  
-
-  
-
-  
-}
-
-/* Ana sayfada içerik 1.08 büyütüldüğü için menü de aynı genişlik ve kenar
-   boşluğuyla hizalanır: logo, başlığın ve kartların sol kenarıyla üst üste gelir. */
-@media (min-width: 900px) {
-  .header-inner {
-    max-width: calc(var(--max-width) * 1.08);
-    padding-left: calc(var(--gutter) * 1.08);
-    padding-right: calc(var(--gutter) * 1.08);
-  }
-}
-
-/* ── Telefon: kart hizası ve yazı ölçeği ──
-   Bütün kartlar ekranın iki kenarına dayanır, içleri aynı 24px boşlukla
-   başlar; bölümleri ayıran çizgiler de kenardan kenara uzanır. Yazılar tek bir ölçeğe bağlı:
-   bölüm başlığı 30 · kart başlığı 22 · büyük metin 18 · kart metni 16 ·
-   alt bilgi 13 · etiket 12. Büyük metinlerde satır arası açık tutulur. */
-@media (max-width: 800px) {
-
-  
-
-  /* Footer: saat bloğu üç satır olduğu için bağlantılar onun altına
-     itiliyor ve telif satırının altında büyük boşluk kalıyordu. Telif ve
-     bağlantılar solda alt alta, saat bloğu sağda üstte. */
-  .site-footer {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 14px 16px;
-    align-items: start;
-  }
-
-  .site-footer>p:first-child {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .footer-links {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .footer-time-block {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    text-align: right;
-  }
-}
-
-/* Telefonda üst menü bir tık daha ince: logo ve ikonlar küçük, yükseklik 44 → 38px */
-@media (max-width: 800px) {
-  .header-inner {
-    padding-top: 9px;
-    padding-bottom: 9px;
-  }
-
-  .logo-img {
-    height: 17px;
-  }
-
-  .theme-toggle svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   Telefon düzeni (Notion'un mobil sitesi örnek alındı):
-   - kenar boşluğu 16px
-   - giriş bölümü ortalı: büyük başlık, altında 16px yazı, ortada yan yana
-     44px yüksekliğinde butonlar
-   - bölüm başlıkları 26px, gövde yazıları 16px
-   ══════════════════════════════════════════════════════════════════ */
-@media (max-width: 800px) {
-  :root {
-    --gutter: 16px;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   Bölümler arası boşluk standardı (8px ızgarası): her ana bölüm bir
-   öncekinden aynı mesafede başlar. Masaüstü 144px, tablet 120px,
-   telefon 88px; sayfa sonu (footer) biraz daha yakın.
-   ══════════════════════════════════════════════════════════════════ */
-:root {
-  --section-gap: 144px;
-  --footer-gap: 112px;
-}
-
-@media (max-width: 1100px) {
-  :root {
-    --section-gap: 120px;
-    --footer-gap: 96px;
-  }
-}
-
-@media (max-width: 800px) {
-  :root {
-    --section-gap: 88px;
-    --footer-gap: 72px;
-  }
-}
-
-.about {
-  margin-top: var(--section-gap);
-}
-
-.site-footer {
-  margin-top: var(--footer-gap);
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   Ana sayfa içerik genişliği Notion'daki gibi: 1440px ekranda 1252px
-   kap, içerik 1204px (sol kenar ~111px). Menü, başlık bölümü ve tüm
-   bölümler bu kaba hizalı. (Sayfa 1.08 büyütüldüğü için 1159 = 1252/1.08)
-   ══════════════════════════════════════════════════════════════════ */
-@media (min-width: 900px) {
-
-  /* aktif projeler bölümü de aynı kapta */
-
-  .header-inner {
-    max-width: 1252px;
-    padding-left: 24px;
-    padding-right: 24px;
-  }
-}
-
-/* makapaka başlığının kenarında, İletişime Geç butonundaki gibi dönen
-   ince ışık şeritleri: griden koyu griye geçip uçta mor ve mavi parlar */
-@property --hc2-a {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   Ana sayfa, Notion'un ölçüleriyle birebir (1440px ekranda ölçüldü):
-   - içerik kabı 1480px; menü linkleri ve bölümler bu kapta
-   - başlık 144px'te, iki satır 149px; açıklama 32px, butonlar 32px altta
-   - kart butonların 56px altında, 1252 x 783px, köşe 12px;
-     içindeki pencere 1037 x 648px, kartın 107px solunda, 43px altında
-   ══════════════════════════════════════════════════════════════════ */
-@media (min-width: 900px) {
-
-  .header-inner {
-    max-width: 1528px;
-    padding-left: 24px;
-    padding-right: 24px;
-  }
-}
-
-/* footer: telif satırının altında, Anthropic'teki gibi serif bir söz */
-.footer-quote {
-  margin-top: 10px;
-  max-width: 300px;
-  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-
-/* Projeler, Yarışmalarım ve Blog: footer menü ve listelerle aynı kenarlarda
-   başlar ve biter (--page-edge, --page-max) */
-
-.site-footer {
-  padding-bottom: 28px;
-  align-items: flex-start;
-}
-
-.footer-sign {
-  display: flex;
-  flex-direction: column;
-}
-
-.footer-sign > p:first-child {
-  color: var(--text);
-}
-
-/* footer'da "© 2026" yazısının yerinde sitenin logosu */
-.footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* logonun yanındaki ad: gri ve normal kalınlıkta (logo öne çıksın) */
-.footer-sign > p.footer-brand:first-child {
-  font-weight: 500;
-  color: var(--text-dim);
-}
-
-.footer-sign .footer-logo {
-  height: 20px;
-  width: auto;
-}
-
-.footer-quote {
-  margin-top: 12px;
-  font-size: 18px;
-}
-
-/* "Deneyimlerim" ile iletişim bölümü arası: diğer bölümlerle aynı aralık */
-.about {
-  margin-top: var(--section-gap);
-}
-
-@media (max-width: 800px) {
-  .about {
-    margin-top: calc(var(--section-gap) + 12px);
-  }
-}
-
-/* footer'ın üç sütunu aynı yükseklikte: ortadaki ve sağdaki sütunun ilk
-   satırı soldaki telif satırıyla, son satırı da sözün son satırıyla aynı
-   çizgide */
-.site-footer {
-  align-items: stretch;
-}
-
-.footer-time-block,
-.footer-links {
-  justify-content: space-between;
-}
-
-/* footer: her sütunun ilk satırı koyu ve kalın, diğerleri daha ince */
-.site-footer p {
-  font-weight: 500;
-}
-
-.footer-sign > p:first-child,
-.footer-time-block > p:first-child,
-.footer-links > p:first-child {
-  font-weight: 600;
-  color: var(--text);
-}
-
-.footer-links > p:first-child a,
-.footer-time-block > p:first-child span {
-  color: var(--text);
-}
-
-/* masaüstünde sayfanın iki yanındaki boşluk daha dar: menü, giriş, tüm
-   bölümler ve footer kenarlardan 13px içeride (sayfa 1.08 büyütüldüğü için
-   bölümlerde 12px x 1.08) */
-@media (min-width: 900px) {
-
-  .header-inner {
-    padding-left: 13px;
-    padding-right: 13px;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   Telefon düzeni (Notion'un mobil sayfasından esinlenerek): kenarlarda
-   16px, bölüm başlıkları 26/32px yarı kalın, açıklamalar 16/24px orta
-   kalınlıkta gri; sıkışık yerlere nefes alanı. Masaüstü tasarımı aynı.
-   ══════════════════════════════════════════════════════════════════ */
-@media (max-width: 800px) {
-
-  /* footer: sütunlar alt alta, aralarında boşluk */
-  .site-footer {
-    flex-direction: column;
-    gap: 22px;
-    padding: 28px var(--gutter) 32px;
-  }
-
-  .footer-links {
-    text-align: left;
-  }
-
-  .footer-time-block,
-  .footer-links {
-    justify-content: flex-start;
-    gap: 4px;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   Telefon yazı ölçeği: her yazı şu basamaklardan birinde
-     12  küçük etiket (aşama adları, durak etiketleri, katmanlar, ipuçları)
-     14  ikincil yazı (üst başlıklar, roller, şema kutuları, footer)
-     16  gövde (açıklamalar, liste maddeleri, butonlar, yarışma adları)
-     18  madde başlıkları ve hakkımda yazısı
-     22  büyük cümle ve proje adları
-     26  bölüm başlıkları
-     40  ana başlık   (96: yalnızca dekoratif proje numarası)
-   Kalınlıklar: 500 gövde, 600 başlık, 700 yalnızca footer'daki ilk satırlar
-   ══════════════════════════════════════════════════════════════════ */
-@media (max-width: 800px) {
-
-  /* 14 */
-  .site-footer,
-  .site-footer p,
-  .footer-time,
-  .footer-sub {
-    font-size: 14px;
-  }
-
-  /* 16 */
-  .about .btn,
-  .contact-form .btn {
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 800px) {
-  .site-footer .footer-quote {
-    font-size: 18px;
-  }
-
-  .about .btn {
-    font-weight: 600;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   Telefon: daha ferah. Navbar ile ana başlık arası, bölümler arası ve
-   karttaki makapaka yazıları büyütüldü.
-   ══════════════════════════════════════════════════════════════════ */
-@media (max-width: 800px) {
-  :root {
-    --section-gap: 120px;
-    --footer-gap: 96px;
-  }
-}
-
-/* ── proje sayfasının mimari şeması: siyah, beyaz, gri ── */
-
-.am {
-  margin: 0;
-}
-
-/* koyu temada büyük başlıklar saf beyaz değil, %92: açık yazı koyu zeminde
-   olduğundan kalın görünür */
-
-:is(.mg-store-label, .mg-count) {
-  letter-spacing: 0;
-}
-
-/* tarayıcının varsayılan kalın yazısı da 600 */
-:is(b, strong) {
-  font-weight: 600;
-}
-
-/* telefonda ölçek puanı ("10/10") kendi sütununa sığar */
-
-@media (max-width: 800px) {
-
-  /* ana sayfada bölümler arası boşluk her yerde aynı (120px) */
-  .about {
-    margin-top: 120px;
-  }
-}
-
-/* siyah temada projeler arası ayırıcı: kabarık durmasın; ışık kenarı çok
-   soluk (%2.2), gölge kısa ve hafif (%26 siyah, kutunun %65'inde biter) */
-
-@media (max-width: 800px) {
-
-  /* footer: saat yok; e-posta, LinkedIn ve GitHub onun yerinde (sağ üstte),
-     altında ziyaretçi bilgisi */
-  .footer-time {
-    display: none;
-  }
-
-  .site-footer {
-    grid-template-rows: auto 1fr;
-  }
-
-  .footer-sign {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-
-  .footer-links {
-    grid-column: 2;
-    grid-row: 1;
-    justify-content: flex-start;
-    text-align: right;
-  }
-
-  .footer-time-block {
-    grid-column: 2;
-    grid-row: 2;
-    justify-content: flex-start;
-  }
-}
-
-/* telefonda footer: e-posta "Talha Kaya" satırıyla aynı taban çizgisinde;
-   sağ sütunun son satırı sözün son satırıyla aynı çizgide biter */
-@media (max-width: 800px) {
-  .footer-links {
-    padding-top: 1.5px;
-  }
-
-  .footer-time-block {
-    justify-content: flex-end;
-    margin-bottom: -1.7px;
   }
 }

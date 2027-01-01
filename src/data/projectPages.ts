@@ -15,8 +15,8 @@ import type { PartIcon } from './partIcons';
      rules    yalnızca Mangala: oyunun altındaki kurallar */
 /* her parçanın ya kendi logosu ya da Material ikonu olur */
 export type Part = { name: string; note?: string } & ({ logo: TechLogo; icon?: never } | { icon: PartIcon; logo?: never });
-export type Layer = { name: string; parts: Part[] };
-export type BaseLayer = { name: string; parts: (Part & { col: number; loose?: boolean })[] };
+type Layer = { name: string; parts: Part[] };
+type BaseLayer = { name: string; parts: (Part & { col: number; loose?: boolean })[] };
 export type Block = { title: string; text: string };
 export type ProjectPage = { sub: string; intro: string; layers: Layer[]; base?: BaseLayer; links: string[]; today: string; rules?: Block };
 

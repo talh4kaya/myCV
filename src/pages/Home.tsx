@@ -7,7 +7,6 @@ import ContactSection from '../components/sections/ContactSection';
 import RiseTitle from '../components/RiseTitle';
 import ScrollList from '../components/ScrollList';
 import WorkTile from '../components/WorkTile';
-import { usePageFrame } from '../components/usePageFrame';
 import AskChat from '../components/chat/AskChat';
 import { INTRO, ROADMAP, TITLE } from '../data/home';
 import { FIELDS } from '../data/fields';
@@ -38,7 +37,6 @@ const Home = () => {
     const [seen, setSeen] = useState(false);
     const road = useRef<HTMLElement>(null);
 
-    usePageFrame();
 
     // başka sayfadaki Contact düğmesi buraya /#contact ile gelir; bağlantıyla gelen sayfa baştan açılır
     const { hash } = useLocation();

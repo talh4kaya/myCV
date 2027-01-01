@@ -9,7 +9,6 @@ import RiseTitle from '../components/RiseTitle';
 import ProjectFlow from '../components/ProjectFlow';
 import NotFound from './NotFound';
 import MoreProjects from '../components/MoreProjects';
-import { usePageFrame } from '../components/usePageFrame';
 import './pages.css';
 
 /* Projenin kendi sayfası (/projeler/:id), içeriği data/projectPages'ten: solda ad,
@@ -51,7 +50,6 @@ const ProjectPage = ({ project }: { project: Project }) => {
 const ProjectDetail = () => {
     const { id } = useParams<{ id: string }>();
     const project = projectById(id);
-    usePageFrame();
     useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [id]);
 
     if (!project) return <NotFound />;

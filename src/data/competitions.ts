@@ -5,7 +5,7 @@ import type { ProjectId } from './projects';
    projesi olmayan (Kaggle) kendi adresine gider (url). */
 export type CompKind = 'veri' | 'arastirma' | 'hackathon' | 'girisim';
 
-export type Competition = {
+type Competition = {
     slug: string;
     kind: CompKind;
     outcome: 'derece' | 'final' | 'katilim';

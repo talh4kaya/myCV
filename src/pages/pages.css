@@ -3,7 +3,7 @@
    Ölçüler alexandre-araujo.com/about'tan, 1920 ve 390 genişlikte ölçüldü:
    24 sütun, sütun arası 16. Yazı boyları 56 (1199 ve altı 48, telefonda 36), 18, 13.
    Bölüm araları 160 (kapaktan sonra 240).
-   Sayfanın yan kenarı sitenin --edge'i (üst menüyle aynı hizada dursun diye). */
+   Sayfanın yan kenarı --edge (theme.css), üst menüyle aynı hizada. */
 
 .ab {
   --ab-xl: 3.5rem;      /* 56; 1199 ve altı 48, telefonda 36 → 40 */
@@ -33,19 +33,6 @@
 .ab-xl { margin: 0; font: 500 var(--ab-xl)/var(--ab-lh) var(--font-display); letter-spacing: -0.0114em; }
 .ab-md { margin: 0; font-size: 1.125rem; line-height: 1.45; letter-spacing: -0.006em; }
 .ab-xs { font-size: .8125rem; line-height: 1.4; }
-
-/* ── sayfanın ölçüsü ──
-   Bütün sayfalar (usePageFrame): kenar 16
-   ve 24 sütun her boyda. */
-html[data-page="yeni"] { --edge: 16px; }
-/* referans gibi 10'luk ince kaydırma çubuğu ve yeri hep ayrılmış: sütunlar aynı genişlikte çıkar */
-html[data-page="yeni"] { scrollbar-gutter: stable; }
-html[data-page="yeni"]::-webkit-scrollbar { width: 10px; height: 10px; }
-html[data-page="yeni"]::-webkit-scrollbar-track { background: rgba(0, 0, 0, .05); }
-html[data-page="yeni"]::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 5px; background: rgba(0, 0, 0, .4) padding-box; }
-html[data-page="yeni"]::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, .6) padding-box; }
-html[data-page="yeni"]:not([data-theme="light"])::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); }
-html[data-page="yeni"]:not([data-theme="light"])::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .35) padding-box; }
 
 /* ── kapak: referansla birebir ──
    referansın üç boyu: 1200 ve üstü, 761 ile 1199 arası, 760 ve altı (ölçüleri yanlarında) */
@@ -276,8 +263,6 @@ a.ab-tile:hover { background: color-mix(in srgb, var(--ab-card) 94%, var(--ab-in
    Altındaki boşluk 110 (1199 ve altı 80). */
 .ab-contact { min-height: 65svh; margin-bottom: 110px; padding-block: 64px; align-content: center; }
 @media (max-width: 1199px) { .ab-contact { margin-bottom: 80px; } }
-/* footer'ın kendi üst boşluğu bu sayfada yok */
-:root body:has(.ab) .site-footer { margin-top: 0; }
 .ab-contact-form { grid-column: var(--ab-form); }
 .ab-contact .contact-panel { margin: 0; padding: 32px 0 0; }
 .ab-contact .contact-form { gap: 8px; }

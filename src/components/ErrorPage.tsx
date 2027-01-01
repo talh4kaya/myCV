@@ -1,16 +1,14 @@
 import RiseTitle from './RiseTitle';
-import { usePageFrame } from './usePageFrame';
 import './sections/header.css';
 import '../pages/pages.css';
 
 /* Site çökünce görünen sayfa (ErrorBoundary). Düzeni 404 ile aynı, ama menü, alt bilgi
    ve kartlar yok: çöken onlardan biri olabilir. Bağlantılar da düz <a>, yönlendirici yok. */
 const ErrorPage = ({ onReload }: { onReload: () => void }) => {
-    usePageFrame();
     return (
         <>
             <header className="site-header nv-ref">
-                <div className="header-inner nv-ref-in">
+                <div className="nv-ref-in">
                     <span className="nv-ref-links" />{/* bağlantıların boş yeri: logo öteki sayfalardaki gibi ortada durur */}
                     <a href="/" className="nv-ref-logo" aria-label="Home"><img src="/me.png" alt="Talha Kaya" className="logo-img" /></a>
                 </div>

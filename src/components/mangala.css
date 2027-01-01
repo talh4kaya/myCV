@@ -21,7 +21,7 @@
 /* sayı kuyunun dışında, oyuncunun kendi tarafında: makapakanınki üstte, seninki altta */
 .mg-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
 .mg-row:first-child .mg-cell { flex-direction: column-reverse; }
-.mg-count { color: var(--ab-date); font-size: .8125rem; line-height: 18px; font-variant-numeric: tabular-nums; }
+.mg-count { letter-spacing: 0; color: var(--ab-date); font-size: .8125rem; line-height: 18px; font-variant-numeric: tabular-nums; }
 
 .mg-pit, .mg-store {
   display: flex;
@@ -40,7 +40,7 @@
 .mg-pit.is-last, .mg-store.is-last { box-shadow: inset 0 0 0 1.5px var(--ab-ink); }
 .mg-pit.is-captured { background: color-mix(in srgb, var(--ab-ink) 22%, var(--ab-card)); }
 .mg-store { flex-direction: column; justify-content: space-between; padding: 24px 8px; border-radius: 999px; }
-.mg-store-label { color: var(--ab-date); font-size: .8125rem; line-height: 18px; }
+.mg-store-label { letter-spacing: 0; color: var(--ab-date); font-size: .8125rem; line-height: 18px; }
 .mg-store-count { font: 400 2rem/1.1 var(--font-display); letter-spacing: -0.0114em; font-variant-numeric: tabular-nums; }
 
 .mg-stones { --s: 12px; --g: 5px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: var(--g); width: calc(var(--per) * (var(--s) + var(--g))); }

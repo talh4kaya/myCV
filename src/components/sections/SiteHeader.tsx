@@ -48,7 +48,7 @@ const SiteHeader = () => {
 
     return (
         <header className="site-header nv-ref" lang="en">
-            <div className="header-inner nv-ref-in">
+            <div className="nv-ref-in">
                 <nav className="nv-ref-links" aria-label="Main">
                     <Link to="/projeler" aria-current={here('/projeler')}>Projects</Link>
                     <Link to="/yarismalarim" aria-current={here('/yarismalarim')}>Competitions</Link>

@@ -14,14 +14,12 @@ export type Player = 0 | 1;
 export const DRAW = 2;
 export const NO_WINNER = -1;
 
-export type StepResult = {
+type StepResult = {
     board: Board;
     next: Player;
     done: boolean;
     /* 0, 1, DRAW ya da NO_WINNER */
     winner: number;
-    /* son taşın düştüğü kuyu (animasyon ve vurgulama için) */
-    last: number;
     /* bu hamlede taş toplanan kuyular */
     captured: number[];
 };
@@ -98,10 +96,10 @@ export const step = (board: Board, player: Player, action: number): StepResult =
     }
     if (done) {
         const winner = b[6] > b[13] ? 0 : b[13] > b[6] ? 1 : DRAW;
-        return { board: b, next: player, done: true, winner, last: pos, captured };
+        return { board: b, next: player, done: true, winner, captured };
     }
     const next: Player = again ? player : ((1 - player) as Player);
-    return { board: b, next, done: false, winner: NO_WINNER, last: pos, captured };
+    return { board: b, next, done: false, winner: NO_WINNER, captured };
 };
 
 /* Sinir ağı girdisi: sıra kimdeyse onun gözünden tahta

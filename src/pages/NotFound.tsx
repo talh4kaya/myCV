@@ -4,7 +4,6 @@ import SiteFooter from '../components/sections/SiteFooter';
 import RiseTitle from '../components/RiseTitle';
 import MoreProjects from '../components/MoreProjects';
 import { PROJECT_TILES } from '../data/projectTiles';
-import { usePageFrame } from '../components/usePageFrame';
 import './pages.css';
 
 /* Olmayan adres: proje sayfasının düzeni (solda başlık, sağda yazı), altında akan
@@ -12,7 +11,6 @@ import './pages.css';
 const TILES = PROJECT_TILES.map((p) => p.tile);
 
 const NotFound = () => {
-    usePageFrame();
     return (
         <>
             <SiteHeader />

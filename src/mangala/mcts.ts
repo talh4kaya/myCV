@@ -21,7 +21,7 @@ type Node = {
 
 export type Evaluator = (states: Board[]) => Promise<{ policy: Float32Array[]; value: number[] }>;
 
-export type SearchOptions = {
+type SearchOptions = {
     sims: number;
     /* süre sınırı (ms); dolunca en az minSims yapılmışsa arama biter */
     timeMs?: number;
@@ -31,13 +31,10 @@ export type SearchOptions = {
     db?: Endgame | null;
 };
 
-export type SearchResult = {
+type SearchResult = {
     visits: number[];
-    /* her hamlenin kök oyuncusu gözünden ortalama değeri (-1..1), ziyaret yoksa NaN */
-    q: number[];
     /* kök oyuncusunun kazanma beklentisi (-1..1) */
     value: number;
-    sims: number;
 };
 
 const C_PUCT = 1.5;
@@ -172,12 +169,7 @@ export const search = async (
     }
 
     const visits = root.children.map((c) => (c ? c.N : 0));
-    const q = root.children.map((c) => {
-        if (!c || c.N === 0) return NaN;
-        // çocuğun W'si kökte hamleyi yapanın (kök oyuncusunun) gözünden
-        return c.W / c.N;
-    });
-    let bestA = -1;
-    for (let a = 0; a < 6; a++) if (bestA < 0 || visits[a] > visits[bestA]) bestA = a;
-    return { visits, q, value: Number.isNaN(q[bestA]) ? 0 : q[bestA], sims };
+    // en çok gidilen hamlenin ortalaması; W kökte hamleyi yapanın gözünden
+    const best = root.children[visits.indexOf(Math.max(...visits))];
+    return { visits, value: best && best.N > 0 ? best.W / best.N : 0 };
 };

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 /* Solda ekranın ortasında sabit duran büyük adlar, sağda kayan kartlar: ekranın
    ortasından geçen kart grubunun adı koyulaşır ve ikonu
    görünür. Ana sayfadaki alanlar. Stili pages.css'te (.ab-exp). */
-export type ScrollItem = { name: string; mark: ReactNode; cards: ReactNode };
+type ScrollItem = { name: string; mark: ReactNode; cards: ReactNode };
 
 const ScrollList = ({ id, label, items }: { id?: string; label: string; items: ScrollItem[] }) => {
     const [active, setActive] = useState(0);
